@@ -1,0 +1,30 @@
+{
+  "business_name": "Best Medical Center",
+  "slug": "best-medical-center",
+  "category": "Polyclinique / Clinique",
+  "location": {
+    "city": "Conakry",
+    "zone": "Enco5 - Sangoyah, Ratoma",
+    "address": "Enco5 - Sangoyah, Ratoma, Conakry, Guinea"
+  },
+  "contact": {
+    "phone": "+224 629 80 20 20",
+    "whatsapp": "https://wa.me/224629802020",
+    "email": null
+  },
+  "sector": "medical",
+  "services": [
+    "Imagerie médicale",
+    "Chirurgie",
+    "Maternité",
+    "Dentisterie",
+    "Consultations",
+    "Laboratoire"
+  ],
+  "highlight": "Polyclinique premium à Ratoma - 2020 - Urgences 24h/24",
+  "social": {
+    "source_url": "https://www.goafricaonline.com/gn/1202359-best-medical-center-cliniques-polycliniques-conakry-guinee"
+  },
+  "cta_booking": "Réservez votre RDV via WhatsApp",
+  "cta_email": "contact@bestmedicalcenter.gn"
+}
