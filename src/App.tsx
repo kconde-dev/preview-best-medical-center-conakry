@@ -45,7 +45,7 @@ const ContactSection = lazy(() =>
   import('./components/ContactSection').then((m) => ({ default: m.ContactSection }))
 );
 
-const initialConfig = resolveClientConfig(rawClientConfig as ClientConfig);
+const initialConfig = resolveClientConfig(rawClientConfig as any);
 
 export default function App() {
   const [config, setConfig] = useState<ClientConfig>(initialConfig);
