@@ -201,7 +201,7 @@ export function SectionIndicator({
   return (
     <nav
       aria-label={isEn ? 'Page sections progress' : 'Navigation par section'}
-      className="hidden xl:flex fixed right-4 top-1/2 -translate-y-1/2 z-30 flex-col items-center gap-1 py-2.5 px-1.5 rounded-full border border-[var(--metal-secondary)]/55 dark:border-white/15 bg-white/85 dark:bg-zinc-950/80 backdrop-blur-md shadow-lg ring-1 ring-[rgb(var(--metal-rgb)/0.16)]"
+      className="hidden 2xl:flex fixed right-4 top-1/2 -translate-y-1/2 z-30 flex-col items-center gap-1 py-2.5 px-1.5 rounded-full border border-slate-200 dark:border-white/15 bg-white/90 dark:bg-zinc-950/80 backdrop-blur-md shadow-lg"
     >
       <div
         className="pointer-events-none absolute inset-x-2 top-0 h-[1px] luxe-hairline opacity-80"

@@ -1,4 +1,5 @@
-import { Fragment, Suspense, lazy, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
+import { SectionIndicator } from './components/SectionIndicator';
 import rawClientConfig from './config/client.json';
 import { SAMPLE_PRESETS } from './data/samplePresets';
 import type {
@@ -27,23 +28,14 @@ import { ProofSection } from './components/ProofSection';
 import { TestimonialsSection } from './components/TestimonialsSection';
 import { SectorExtraSection } from './components/SectorExtraSection';
 import { FaqSection } from './components/FaqSection';
-import { SectionDivider } from './components/SectionDivider';
-import { SectionIndicator } from './components/SectionIndicator';
-import { SectionSkeleton } from './components/SectionSkeleton';
 import { Footer } from './components/Footer';
 import { MobileConversionDock } from './components/MobileConversionDock';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { TemplateTester } from './components/TemplateTester';
-
-const ServicesSection = lazy(() =>
-  import('./components/ServicesSection').then((m) => ({ default: m.ServicesSection }))
-);
-const GallerySection = lazy(() =>
-  import('./components/GallerySection').then((m) => ({ default: m.GallerySection }))
-);
-const ContactSection = lazy(() =>
-  import('./components/ContactSection').then((m) => ({ default: m.ContactSection }))
-);
+import { BackToTopButton } from './components/BackToTopButton';
+import { ServicesSection } from './components/ServicesSection';
+import { GallerySection } from './components/GallerySection';
+import { ContactSection } from './components/ContactSection';
 
 const initialConfig = resolveClientConfig(rawClientConfig as any);
 
@@ -201,31 +193,17 @@ export default function App() {
       <main className="flex-1">
         <Hero config={effectiveConfig} tokens={tokens} />
 
-        <SectionDivider />
-
         {sectionOrder.map((sectionKey) => {
           if (sectionKey === 'services') {
             return (
               <Fragment key={`services-${effectiveConfig.categoryId}`}>
-                <Suspense
-                  fallback={
-                    <SectionSkeleton
-                      variant="services"
-                      tokens={tokens}
-                      isDark={isDark}
-                      cardCount={effectiveConfig.services.length}
-                    />
-                  }
-                >
-                  <ServicesSection
-                    config={effectiveConfig}
-                    tokens={tokens}
-                    selectedServices={selectedServices}
-                    onToggleService={handleToggleService}
-                    onClearServices={() => setSelectedServices([])}
-                  />
-                </Suspense>
-                <SectionDivider />
+                <ServicesSection
+                  config={effectiveConfig}
+                  tokens={tokens}
+                  selectedServices={selectedServices}
+                  onToggleService={handleToggleService}
+                  onClearServices={() => setSelectedServices([])}
+                />
               </Fragment>
             );
           }
@@ -234,7 +212,6 @@ export default function App() {
               <Fragment key={`proof-${effectiveConfig.categoryId}-${effectiveConfig.sectionOrder}`}>
                 <ProofSection config={effectiveConfig} tokens={tokens} />
                 <TestimonialsSection config={effectiveConfig} tokens={tokens} />
-                <SectionDivider />
               </Fragment>
             );
           }
@@ -246,29 +223,15 @@ export default function App() {
                 selectedServices={selectedServices}
                 onClearSelectedServices={() => setSelectedServices([])}
               />
-              <SectionDivider />
             </Fragment>
           );
         })}
 
-        <Suspense
-          fallback={
-            <SectionSkeleton
-              variant="gallery"
-              tokens={tokens}
-              isDark={isDark}
-              cardCount={effectiveConfig.images?.gallery?.length || 3}
-            />
-          }
-        >
-          <GallerySection
-            key={`gallery-${effectiveConfig.categoryId}`}
-            config={effectiveConfig}
-            tokens={tokens}
-          />
-        </Suspense>
-
-        <SectionDivider />
+        <GallerySection
+          key={`gallery-${effectiveConfig.categoryId}`}
+          config={effectiveConfig}
+          tokens={tokens}
+        />
 
         <FaqSection
           key={`faq-${effectiveConfig.categoryId}`}
@@ -276,15 +239,11 @@ export default function App() {
           tokens={tokens}
         />
 
-        <SectionDivider />
-
-        <Suspense fallback={<SectionSkeleton variant="contact" tokens={tokens} isDark={isDark} />}>
-          <ContactSection
-            key={`contact-${effectiveConfig.categoryId}`}
-            config={effectiveConfig}
-            tokens={tokens}
-          />
-        </Suspense>
+        <ContactSection
+          key={`contact-${effectiveConfig.categoryId}`}
+          config={effectiveConfig}
+          tokens={tokens}
+        />
       </main>
 
       <Footer config={effectiveConfig} tokens={tokens} />
@@ -292,6 +251,7 @@ export default function App() {
       <SectionIndicator config={effectiveConfig} variant="rail" />
 
       <MobileConversionDock config={effectiveConfig} selectedServices={selectedServices} />
+      <BackToTopButton />
     </div>
   );
 }

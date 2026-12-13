@@ -61,6 +61,7 @@ export interface QuickRequestParams {
   visitorName?: string;
   note?: string;
   selectedItem?: string;
+  preferredTime?: string;
   neighborhood?: string;
   lang?: LanguageCode;
 }
@@ -72,12 +73,14 @@ export function buildQuickRequestMessage(params: Omit<QuickRequestParams, 'whats
     visitorName = '',
     note = '',
     selectedItem = '',
+    preferredTime = '',
     neighborhood = '',
     lang = 'fr',
   } = params;
   const cleanName = visitorName.trim();
   const cleanNote = note.trim();
   const cleanItem = selectedItem.trim();
+  const cleanTime = preferredTime.trim();
   const cleanNeighborhood = neighborhood.trim();
 
   if (lang === 'en') {
@@ -85,6 +88,7 @@ export function buildQuickRequestMessage(params: Omit<QuickRequestParams, 'whats
       `Hello ${brandName}${cleanNeighborhood ? ` (${cleanNeighborhood})` : ''},`,
       cleanName ? `my name is ${cleanName}.` : '',
       `Request: ${needType}${cleanItem ? ` — ${cleanItem}` : ''}.`,
+      cleanTime ? `Preferred timing: ${cleanTime}.` : '',
       cleanNote ? `Details: ${cleanNote}` : '',
     ].filter(Boolean);
     return parts.join(' ');
@@ -94,6 +98,7 @@ export function buildQuickRequestMessage(params: Omit<QuickRequestParams, 'whats
     `Bonjour ${brandName}${cleanNeighborhood ? ` (${cleanNeighborhood})` : ''},`,
     cleanName ? `je suis ${cleanName}.` : '',
     `Objet : ${needType}${cleanItem ? ` (${cleanItem})` : ''}.`,
+    cleanTime ? `Créneau souhaité : ${cleanTime}.` : '',
     cleanNote ? `Précision : ${cleanNote}` : '',
   ].filter(Boolean);
   return parts.join(' ');
@@ -110,6 +115,7 @@ export interface ContactFormMessageParams {
   phone: string;
   subject: string;
   message?: string;
+  callbackRequested?: boolean;
   neighborhood?: string;
   lang?: LanguageCode;
 }
@@ -121,6 +127,7 @@ export function buildContactFormMessage(params: ContactFormMessageParams): strin
     phone,
     subject,
     message = '',
+    callbackRequested = false,
     neighborhood = '',
     lang = 'fr',
   } = params;
@@ -137,6 +144,7 @@ export function buildContactFormMessage(params: ContactFormMessageParams): strin
       `Name: ${cleanName}`,
       `Phone / WhatsApp: ${cleanPhone}`,
       `Subject: ${cleanSubject}`,
+      callbackRequested ? 'Callback requested: Yes' : '',
       cleanMessage ? `Message: ${cleanMessage}` : '',
     ].filter(Boolean);
     return lines.join('\n');
@@ -147,6 +155,7 @@ export function buildContactFormMessage(params: ContactFormMessageParams): strin
     `Nom : ${cleanName}`,
     `Téléphone / WhatsApp : ${cleanPhone}`,
     `Objet : ${cleanSubject}`,
+    callbackRequested ? 'Rappel téléphonique souhaité : Oui' : '',
     cleanMessage ? `Message : ${cleanMessage}` : '',
   ].filter(Boolean);
   return lines.join('\n');

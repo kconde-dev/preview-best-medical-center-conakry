@@ -524,7 +524,209 @@ export function resolveClientDesign(config: ClientConfig): ResolvedDesignConfig 
   };
 }
 
-export function resolveClientConfig(config: ClientConfig): ResolvedClientConfig {
+export function resolveClientConfig(inputConfig: any): ResolvedClientConfig {
+  let config = inputConfig;
+  if (config && !config.brand && (config.business_name || config.name)) {
+    const bizName = config.business_name || config.name || 'Entreprise';
+    const sector = config.sector || 'medical';
+    const catId = sector === 'medical' ? 'clinique' : 'transit';
+    const loc = config.location || {};
+    const con = config.contact || {};
+    const rawServices = config.services || [];
+    const medicalImages = [
+      '/src/assets/images/medical_hero_conakry_1797174150944.jpg',
+      '/src/assets/images/medical_consultation_conakry_1797174150669.jpg',
+      '/src/assets/images/maternity_care_conakry_1797174153481.jpg',
+      '/src/assets/images/surgical_imaging_conakry_1797174153043.jpg',
+      '/src/assets/images/dental_care_conakry_1797174170009.jpg',
+      '/src/assets/images/laboratory_analysis_conakry_1797174165717.jpg',
+    ];
+    const normalizedServices = rawServices.map((s: any, idx: number) =>
+      typeof s === 'string'
+        ? {
+            title: s,
+            description: `Prestation médicale spécialisée en ${s} avec plateau technique moderne et équipe de professionnels guinéens à Best Medical Center.`,
+            tag:
+              s.includes('Imagerie') || s.includes('Laboratoire')
+                ? 'Imagerie & Labo'
+                : s.includes('Chirurgie')
+                  ? 'Chirurgie'
+                  : s.includes('Maternité')
+                    ? 'Maternité'
+                    : 'Consultations',
+            priceOrNote: 'Sur RDV ou Urgence 24h/24',
+            availability: 'Disponible 7j/7',
+            features: [
+              'Prise en charge par praticiens diplômés',
+              'Équipements modernes & hygiène stricte',
+              'Orientation rapide via WhatsApp',
+            ],
+            imageUrl: medicalImages[idx % medicalImages.length],
+          }
+        : {
+            ...s,
+            imageUrl: s.imageUrl || medicalImages[idx % medicalImages.length],
+          }
+    );
+
+    config = {
+      isLiveClient: true,
+      categoryId: catId,
+      themeStyle: 'modern-clinical',
+      heroVariant: 'split-card',
+      headerVariant: 'clean-bar',
+      sectionOrder: 'services-first',
+      cardVariant: 'editorial-bordered',
+      accentStyle: 'balanced-metallic',
+      palette: {
+        primary: '#0A4223',
+        secondary: '#106B3A',
+        accent: '#DC2626',
+        surfaceMode: 'light',
+      },
+      language: 'fr',
+      brand: {
+        name: bizName,
+        shortName: bizName,
+        tagline: `Votre Polyclinique de Référence à ${loc.zone || 'Enco5 – Sangoyah, Ratoma'}`,
+        description:
+          'Des soins médicaux complets au cœur de Ratoma : consultations spécialisées, imagerie médicale, chirurgie, maternité et laboratoire d’analyses 24h/24.',
+        badgeText: 'POLYCLINIQUE • URGENCES & GARDE 24H/24',
+        establishedYear: '2020',
+      },
+      contact: {
+        whatsapp: con.whatsapp || con.phone || '+224629802020',
+        phoneDisplay: con.phone || '+224 629 80 20 20',
+        email: con.email || config.cta_email || 'contact@bestmedicalcenter.gn',
+        neighborhood: loc.zone || 'Enco5 – Sangoyah, Ratoma',
+        city: loc.city || 'Conakry',
+        address: loc.address || 'Enco5 – Sangoyah, Commune de Ratoma, Conakry, Guinée',
+        hours: 'Lun – Dim · Ouvert 24h/24 (Urgences & Garde)',
+        googleMapsUrl: 'https://maps.google.com/?q=Enco5+Sangoyah+Ratoma+Conakry+Guinea',
+      },
+      images: {
+        heroUrl: '/src/assets/images/medical_hero_conakry_1797174150944.jpg',
+        secondaryUrl: '/src/assets/images/medical_consultation_conakry_1797174150669.jpg',
+        gallery: [
+          {
+            url: '/src/assets/images/medical_hero_conakry_1797174150944.jpg',
+            caption: 'Équipe médicale guinéenne et accueil des patients à Best Medical Center (Conakry)',
+            tag: 'Établissement & Soins',
+          },
+          {
+            url: '/src/assets/images/maternity_care_conakry_1797174153481.jpg',
+            caption: 'Unité de maternité et soins néonatals avec personnel qualifié à Enco5 Sangoyah',
+            tag: 'Maternité & Soins',
+          },
+          {
+            url: '/src/assets/images/surgical_imaging_conakry_1797174153043.jpg',
+            caption: 'Centre d’imagerie médicale et bloc opératoire moderne à Best Medical Center',
+            tag: 'Imagerie & Chirurgie',
+          },
+          {
+            url: '/src/assets/images/laboratory_analysis_conakry_1797174165717.jpg',
+            caption: 'Laboratoire d’analyses biomédicales 24h/24 à Conakry',
+            tag: 'Laboratoire',
+          },
+        ],
+      },
+      stats: [
+        { value: '24h/24', label: 'Urgences & Garde continue 7j/7' },
+        { value: 'Enco5 – Sangoyah', label: 'Commune de Ratoma, Conakry' },
+        { value: '6 Pôles', label: 'Imagerie • Chirurgie • Maternité' },
+      ],
+      highlights: [
+        'Équipe expérimentée : médecins, chirurgiens, sages-femmes et infirmiers qualifiés.',
+        'Plateau technique moderne : imagerie médicale numérique et laboratoire sur place.',
+        'Hygiène & sécurité strictes : stérilisation rigoureuse et salles climatisées.',
+        'Prise en charge rapide : urgences 24h/24 et rendez-vous directs sur WhatsApp.',
+      ],
+      services:
+        normalizedServices.length > 0
+          ? normalizedServices
+          : [
+              {
+                title: 'Consultation',
+                description: 'Consultation et accompagnement spécialisé',
+                tag: 'Consultations',
+                priceOrNote: 'Sur RDV',
+              },
+            ],
+      testimonials: [
+        {
+          name: 'Fatoumata Binta Diallo',
+          roleOrContext: 'Suivi Maternité',
+          neighborhood: 'Sangoyah, Ratoma',
+          rating: 5,
+          quote:
+            'Accompagnement attentif du début de grossesse jusqu’à l’accouchement. Sages-femmes bienveillantes et chambres très propres.',
+        },
+        {
+          name: 'Ibrahima Sory Camara',
+          roleOrContext: 'Imagerie & Laboratoire',
+          neighborhood: 'Enco5, Conakry',
+          rating: 5,
+          quote:
+            'Échographie et analyses effectuées le même matin sans longue attente. Résultats clairs et équipe très professionnelle.',
+        },
+        {
+          name: 'Mariama Ciré Bah',
+          roleOrContext: 'Urgences & Consultation',
+          neighborhood: 'Cosa, Ratoma',
+          rating: 5,
+          quote:
+            'Prise en charge immédiate en pleine nuit par le médecin de garde. Équipe sérieuse et rassurante.',
+        },
+      ],
+      faqs: [
+        {
+          question: 'Quels sont vos horaires d’ouverture ?',
+          answer: 'Best Medical Center est ouvert 24h/24 et 7j/7 pour les urgences, la garde et la maternité.',
+        },
+        {
+          question: 'Comment prendre rendez-vous sur WhatsApp ?',
+          answer: 'Contactez-nous via le bouton WhatsApp ou appelez le +224 629 80 20 20 pour confirmer votre passage.',
+        },
+        {
+          question: 'Où êtes-vous situés à Conakry ?',
+          answer: `Notre polyclinique est située à ${loc.address || loc.zone || 'Enco5 – Sangoyah, Ratoma, Conakry'}.`,
+        },
+      ],
+      sectorExtra: {
+        mode: 'specialty-checker',
+        kicker: 'Accès & Prise de Rendez-vous',
+        sectionTitle: 'Sélection & Accès Rapide',
+        sectionSubtitle: 'Retrouvez nos accès directs à Enco5 – Sangoyah ou préparez votre demande WhatsApp.',
+        ctaLabel: 'Contacter sur WhatsApp',
+        quickOptionsLabel: 'Filtrer par rubrique',
+        quickOptions: ['Tout voir', 'Localisation', 'Urgences 24h/24'],
+        items: [
+          {
+            id: 'addr-1',
+            title: 'Adresse à Enco5 – Sangoyah',
+            detail: loc.address || loc.zone || 'Enco5 – Sangoyah, Ratoma, Conakry, Guinée',
+            category: 'Localisation',
+            meta: 'Commune de Ratoma · Conakry',
+            priceOrDelay: 'Ouvert 24h/24',
+            actionLabel: "Ouvrir l'itinéraire Google Maps",
+            actionType: 'maps',
+          },
+          {
+            id: 'wa-1',
+            title: 'Secrétariat & Urgences WhatsApp',
+            detail: `${con.phone || '+224 629 80 20 20'} • Réponse rapide pour rendez-vous et urgences.`,
+            category: 'Urgences 24h/24',
+            meta: 'Accueil médical continu',
+            priceOrDelay: 'Réponse immédiate',
+            actionLabel: 'Démarrer sur WhatsApp',
+            actionType: 'whatsapp',
+          },
+        ],
+      },
+      showVitflowPreviewBar: false,
+    };
+  }
+
   const design = resolveClientDesign(config);
   const rawTestimonials =
     config.testimonialsSection?.items ||
@@ -532,7 +734,7 @@ export function resolveClientConfig(config: ClientConfig): ResolvedClientConfig 
     config.testimonials ||
     [];
 
-  const normalizedTestimonials = rawTestimonials.map((item) => {
+  const normalizedTestimonials = rawTestimonials.map((item: any) => {
     const clientName = item.client?.trim() || item.nom?.trim() || item.name?.trim() || 'Client';
     const clientRating = Math.max(1, Math.min(5, Math.round(Number(item.note ?? item.rating ?? 5))));
     const clientComment =
@@ -811,10 +1013,14 @@ export interface SignatureMetric {
 }
 
 export function buildSignatureMetrics(config: ClientConfig): SignatureMetric[] {
-  const { brand, contact, stats, language } = config;
+  const { brand, contact, stats, services, language } = config;
   const isEn = language === 'en';
   const yearsActive = Math.max(1, 2026 - Number(brand.establishedYear || 2020));
   const area = contact.neighborhood.split(',')[0].trim();
+
+  if (stats && stats.length >= 3) {
+    return stats.slice(0, 3);
+  }
 
   const firstTwo: SignatureMetric[] =
     stats && stats.length >= 2
@@ -830,11 +1036,17 @@ export function buildSignatureMetrics(config: ClientConfig): SignatureMetric[] {
           },
         ];
 
+  const topSpecialties =
+    services && services.length >= 3
+      ? services
+          .slice(0, 3)
+          .map((s) => s.title.split(' ')[0])
+          .join(' • ')
+      : `${contact.city} · ${brand.establishedYear}`;
+
   const thirdMetric: SignatureMetric = {
-    value: area,
-    label: isEn
-      ? `${contact.city} · Est. ${brand.establishedYear}`
-      : `${contact.city} · Depuis ${brand.establishedYear}`,
+    value: `${services?.length || 4} Pôles`,
+    label: topSpecialties,
   };
 
   return [firstTwo[0], firstTwo[1], thirdMetric];

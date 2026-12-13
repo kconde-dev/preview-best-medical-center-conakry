@@ -2,36 +2,47 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --brand-primary: #0f3d5e;
-  --brand-secondary: #1b4965;
-  --brand-accent: #d97706;
-  --brand-primary-rgb: 15 61 94;
-  --brand-secondary-rgb: 27 73 101;
-  --brand-accent-rgb: 217 119 6;
+  --brand-primary: #0A4223;
+  --brand-secondary: #106B3A;
+  --brand-accent: #DC2626;
+  --brand-primary-rgb: 10 66 35;
+  --brand-secondary-rgb: 16 107 58;
+  --brand-accent-rgb: 220 38 38;
   --brand-on-primary: #ffffff;
   --brand-on-secondary: #ffffff;
   --brand-on-accent: #ffffff;
-  --luxe-gold: #d4af37;
-  --luxe-gold-soft: #e8cc6e;
+  --luxe-gold: #106B3A;
+  --luxe-gold-soft: #22c55e;
   --luxe-silver: #cbd5e1;
   --luxe-silver-dim: #94a3b8;
-  --metal-primary: #d4af37;
-  --metal-soft: #e8cc6e;
-  --metal-secondary: #cbd5e1;
-  --metal-rgb: 212 175 55;
-  --metal-secondary-rgb: 203 213 225;
+  --metal-primary: #106B3A;
+  --metal-soft: #22c55e;
+  --metal-secondary: #0A4223;
+  --metal-rgb: 16 107 58;
+  --metal-secondary-rgb: 10 66 35;
   --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
   --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
 }
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
   font-family: var(--font-body);
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 .font-display {
@@ -191,38 +202,37 @@ body {
 }
 
 .specular-pill-active {
-  border-color: rgba(212, 175, 55, 0.78) !important;
+  border-color: rgb(var(--brand-secondary-rgb) / 0.85) !important;
   box-shadow:
     0 10px 22px -10px rgb(var(--brand-primary-rgb) / 0.45),
-    0 0 0 1px rgba(212, 175, 55, 0.28),
-    inset 0 1px 0 rgba(203, 213, 225, 0.58),
-    inset 0 -1px 0 rgba(212, 175, 55, 0.22);
+    0 0 0 1px rgb(var(--brand-secondary-rgb) / 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 .specular-card-selected {
-  border-color: rgba(212, 175, 55, 0.85) !important;
+  border-color: rgb(var(--brand-secondary-rgb) / 0.9) !important;
   box-shadow:
-    0 20px 38px -14px rgba(212, 175, 55, 0.26),
-    0 0 0 2px rgba(212, 175, 55, 0.36),
-    inset 0 1px 0 rgba(203, 213, 225, 0.52) !important;
+    0 20px 38px -14px rgb(var(--brand-secondary-rgb) / 0.24),
+    0 0 0 2px rgb(var(--brand-secondary-rgb) / 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
 }
 
 .dark .specular-card-selected {
-  border-color: rgba(212, 175, 55, 0.9) !important;
+  border-color: rgb(var(--brand-secondary-rgb) / 0.95) !important;
   box-shadow:
     0 22px 44px -14px rgba(0, 0, 0, 0.65),
-    0 0 28px -6px rgba(212, 175, 55, 0.38),
-    0 0 0 2px rgba(212, 175, 55, 0.44),
-    inset 0 1px 0 rgba(203, 213, 225, 0.36) !important;
+    0 0 28px -6px rgb(var(--brand-secondary-rgb) / 0.38),
+    0 0 0 2px rgb(var(--brand-secondary-rgb) / 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
 }
 
 .luxe-hairline {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgb(var(--metal-secondary-rgb) / 0.58) 18%,
-    rgb(var(--metal-rgb) / 0.85) 50%,
-    rgb(var(--brand-accent-rgb) / 0.72) 78%,
+    rgb(var(--brand-primary-rgb) / 0.22) 20%,
+    rgb(var(--brand-secondary-rgb) / 0.65) 50%,
+    rgb(var(--brand-primary-rgb) / 0.22) 80%,
     transparent 100%
   );
 }
@@ -401,9 +411,11 @@ body {
   }
 }
 
-.btn-sheen {
-  position: relative;
-  overflow: hidden;
+@layer components {
+  .btn-sheen {
+    position: relative;
+    overflow: hidden;
+  }
 }
 
 .btn-sheen::after {
@@ -487,11 +499,11 @@ body {
 }
 
 .reveal-item {
-  opacity: 0;
-  transform: translate3d(0, 22px, 0) scale(0.988);
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
   transition:
-    opacity 580ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 580ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 220ms ease,
     background-color 200ms ease,
     box-shadow 260ms ease;

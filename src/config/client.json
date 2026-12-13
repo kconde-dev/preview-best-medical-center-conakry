@@ -1,30 +1,290 @@
 {
-  "business_name": "Best Medical Center",
-  "slug": "best-medical-center",
-  "category": "Polyclinique / Clinique",
-  "location": {
-    "city": "Conakry",
-    "zone": "Enco5 - Sangoyah, Ratoma",
-    "address": "Enco5 - Sangoyah, Ratoma, Conakry, Guinea"
+  "isLiveClient": true,
+  "categoryId": "clinique",
+  "themeStyle": "modern-clinical",
+  "heroVariant": "split-card",
+  "headerVariant": "clean-bar",
+  "sectionOrder": "services-first",
+  "cardVariant": "editorial-bordered",
+  "accentStyle": "balanced-metallic",
+  "palette": {
+    "primary": "#0A4223",
+    "secondary": "#106B3A",
+    "accent": "#DC2626",
+    "surfaceMode": "light"
+  },
+  "design": {
+    "themeStyle": "modern-clinical",
+    "heroVariant": "split-card",
+    "headerVariant": "clean-bar",
+    "sectionOrder": "services-first",
+    "cardVariant": "editorial-bordered",
+    "accentStyle": "balanced-metallic",
+    "palette": {
+      "primary": "#0A4223",
+      "secondary": "#106B3A",
+      "accent": "#DC2626",
+      "surfaceMode": "light"
+    }
+  },
+  "language": "fr",
+  "brand": {
+    "name": "Best Medical Center",
+    "shortName": "Best Medical Center",
+    "tagline": "Votre Polyclinique de Référence à Enco5 – Sangoyah, Ratoma",
+    "description": "Des soins médicaux complets au cœur de Ratoma : consultations spécialisées, imagerie médicale, chirurgie, maternité et laboratoire d'analyses avec prise en charge continue 24h/24 et 7j/7.",
+    "badgeText": "POLYCLINIQUE • URGENCES & GARDE 24H/24",
+    "establishedYear": "2020"
   },
   "contact": {
-    "phone": "+224 629 80 20 20",
-    "whatsapp": "https://wa.me/224629802020",
-    "email": null
+    "whatsapp": "+224629802020",
+    "phoneDisplay": "+224 629 80 20 20",
+    "email": "contact@bestmedicalcenter.gn",
+    "neighborhood": "Enco5 – Sangoyah, Ratoma",
+    "city": "Conakry",
+    "address": "Enco5 – Sangoyah, Commune de Ratoma, Conakry, Guinée",
+    "hours": "Lun – Dim · Ouvert 24h/24 (Urgences & Garde)",
+    "googleMapsUrl": "https://maps.google.com/?q=Enco5+Sangoyah+Ratoma+Conakry+Guinea",
+    "contactEndpoint": ""
   },
-  "sector": "medical",
-  "services": [
-    "Imagerie médicale",
-    "Chirurgie",
-    "Maternité",
-    "Dentisterie",
-    "Consultations",
-    "Laboratoire"
+  "images": {
+    "heroUrl": "/src/assets/images/medical_hero_conakry_1797174150944.jpg",
+    "secondaryUrl": "/src/assets/images/medical_consultation_conakry_1797174150669.jpg",
+    "gallery": [
+      {
+        "url": "/src/assets/images/medical_hero_conakry_1797174150944.jpg",
+        "caption": "Équipe médicale guinéenne et accueil des patients à Best Medical Center, Enco5 – Sangoyah",
+        "tag": "Établissement & Soins"
+      },
+      {
+        "url": "/src/assets/images/maternity_care_conakry_1797174153481.jpg",
+        "caption": "Unité de maternité, suivi prénatal et soins mère-enfant avec personnel qualifié à Ratoma",
+        "tag": "Maternité & Soins"
+      },
+      {
+        "url": "/src/assets/images/surgical_imaging_conakry_1797174153043.jpg",
+        "caption": "Plateau d’imagerie médicale numérique et bloc chirurgical équipé à Conakry",
+        "tag": "Imagerie & Chirurgie"
+      },
+      {
+        "url": "/src/assets/images/laboratory_analysis_conakry_1797174165717.jpg",
+        "caption": "Laboratoire d’analyses biomédicales fonctionnant en continu 24h/24 à Enco5",
+        "tag": "Laboratoire"
+      }
+    ]
+  },
+  "stats": [
+    {
+      "value": "24h/24",
+      "label": "Urgences & Garde continue 7j/7"
+    },
+    {
+      "value": "Enco5 – Sangoyah",
+      "label": "Commune de Ratoma, Conakry"
+    },
+    {
+      "value": "6 Pôles",
+      "label": "Imagerie • Chirurgie • Maternité"
+    }
   ],
-  "highlight": "Polyclinique premium à Ratoma - 2020 - Urgences 24h/24",
-  "social": {
-    "source_url": "https://www.goafricaonline.com/gn/1202359-best-medical-center-cliniques-polycliniques-conakry-guinee"
+  "highlights": [
+    "Équipe expérimentée : médecins, chirurgiens, sages-femmes et infirmiers qualifiés à votre écoute.",
+    "Plateau technique moderne : imagerie médicale numérique, bloc opératoire et laboratoire sur place.",
+    "Hygiène & sécurité strictes : protocoles de stérilisation rigoureux et salles climatisées.",
+    "Prise en charge rapide : accueil des urgences 24h/24 et prise de rendez-vous directe sur WhatsApp."
+  ],
+  "services": [
+    {
+      "title": "Imagerie médicale",
+      "description": "Diagnostics rapides et précis sur place grâce à nos équipements d’imagerie numérique et comptes-rendus médicaux détaillés.",
+      "tag": "Imagerie & Labo",
+      "priceOrNote": "Sur place • Résultats rapides",
+      "availability": "Disponible 7j/7",
+      "features": [
+        "Échographie générale, pelvienne & obstétricale",
+        "Radiographie numérique haute précision",
+        "Orientation scanner & bilans d’urgence"
+      ],
+      "imageUrl": "/src/assets/images/surgical_imaging_conakry_1797174153043.jpg"
+    },
+    {
+      "title": "Chirurgie",
+      "description": "Prise en charge chirurgicale sécurisée au bloc opératoire avec suivi pré-opératoire et réanimation post-intervention.",
+      "tag": "Chirurgie",
+      "priceOrNote": "Bloc équipé • Garde 24h/24",
+      "availability": "Astreinte chirurgicale",
+      "features": [
+        "Chirurgie générale & viscérale",
+        "Interventions d’urgence et petites sutures",
+        "Hospitalisation et surveillance continue"
+      ],
+      "imageUrl": "/src/assets/images/medical_hero_conakry_1797174150944.jpg"
+    },
+    {
+      "title": "Maternité",
+      "description": "Accompagnement complet de la grossesse jusqu’à l’accouchement dans un environnement calme, propre et rassurant.",
+      "tag": "Maternité",
+      "priceOrNote": "Sage-femme 24h/24",
+      "availability": "Chambres climatisées",
+      "features": [
+        "Consultations prénatales & suivi mensuel",
+        "Accouchements sécurisés & césarienne",
+        "Soins du nouveau-né et suivi postnatal"
+      ],
+      "imageUrl": "/src/assets/images/maternity_care_conakry_1797174153481.jpg"
+    },
+    {
+      "title": "Dentisterie",
+      "description": "Soins bucco-dentaires complets pour adultes et enfants réalisés dans des conditions strictes d’asepsie.",
+      "tag": "Consultations",
+      "priceOrNote": "Sur RDV & Soins rapides",
+      "availability": "Fauteuil moderne",
+      "features": [
+        "Détartrage, soins des caries & extractions",
+        "Urgences douleurs dentaires & abcès",
+        "Conseils d’hygiène bucco-dentaire"
+      ],
+      "imageUrl": "/src/assets/images/dental_care_conakry_1797174170009.jpg"
+    },
+    {
+      "title": "Consultations",
+      "description": "Médecine générale et orientations spécialisées avec écoute attentive, prescription claire et suivi personnalisé.",
+      "tag": "Consultations",
+      "priceOrNote": "Garde médicale 24h/24",
+      "availability": "Avec ou sans RDV",
+      "features": [
+        "Médecine générale adultes & enfants",
+        "Prise en charge paludisme, tension & diabète",
+        "Orientation rapide vers nos spécialistes"
+      ],
+      "imageUrl": "/src/assets/images/medical_consultation_conakry_1797174150669.jpg"
+    },
+    {
+      "title": "Laboratoire",
+      "description": "Analyses biomédicales fiables réalisées sur automate moderne avec remise confidentielle des résultats.",
+      "tag": "Imagerie & Labo",
+      "priceOrNote": "Prélèvements dès 07h00",
+      "availability": "Résultats le jour même",
+      "features": [
+        "Bilans sanguins complets (NFS, glycémie, foie, reins)",
+        "Dépistage paludisme, typhoïde & hépatites",
+        "Envoi sécurisé des résultats sur WhatsApp"
+      ],
+      "imageUrl": "/src/assets/images/laboratory_analysis_conakry_1797174165717.jpg"
+    }
+  ],
+  "testimonialsSection": {
+    "kicker": "Avis Patients & Familles",
+    "title": "La confiance des patients à Enco5 – Sangoyah",
+    "subtitle": "Témoignages recueillis auprès de familles accompagnées en maternité, imagerie et soins d’urgence à Conakry.",
+    "showRatingSummary": true
   },
-  "cta_booking": "Réservez votre RDV via WhatsApp",
-  "cta_email": "contact@bestmedicalcenter.gn"
+  "testimonials": [
+    {
+      "name": "Fatoumata Binta Diallo",
+      "roleOrContext": "Suivi Maternité",
+      "neighborhood": "Sangoyah, Ratoma",
+      "rating": 5,
+      "quote": "J’ai été suivie du troisième mois jusqu’à mon accouchement à Best Medical Center. Les sages-femmes ont été d’une immense douceur et les chambres sont impeccables."
+    },
+    {
+      "name": "Ibrahima Sory Camara",
+      "roleOrContext": "Imagerie & Bilan complet",
+      "neighborhood": "Enco5, Conakry",
+      "rating": 5,
+      "quote": "Très bon accueil sans attente inutile. J’ai fait mon échographie et mes analyses au laboratoire le même matin, avec des résultats clairs remis rapidement."
+    },
+    {
+      "name": "Mariama Ciré Bah",
+      "roleOrContext": "Urgences & Consultation",
+      "neighborhood": "Cosa, Ratoma",
+      "rating": 5,
+      "quote": "Arrivée tard dans la nuit avec une forte fièvre, j’ai été prise en charge immédiatement par le médecin de garde. Équipe sérieuse, humaine et rassurante."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Quels sont vos horaires d’ouverture et accueillez-vous les urgences la nuit ?",
+      "answer": "Best Medical Center est ouvert 24h/24 et 7j/7, dimanches et jours fériés inclus. Un médecin de garde, une équipe infirmière et le service de maternité sont présents en permanence pour les urgences."
+    },
+    {
+      "question": "Comment prendre rendez-vous rapidement par WhatsApp ou téléphone ?",
+      "answer": "Il vous suffit de cliquer sur un bouton WhatsApp du site ou d’appeler le +224 629 80 20 20. Notre accueil confirme votre créneau de consultation, d’imagerie ou de soin dentaire en quelques minutes."
+    },
+    {
+      "question": "Où se situe exactement la polyclinique à Enco5 – Sangoyah ?",
+      "answer": "Nous sommes implantés au cœur du quartier Enco5 – Sangoyah, dans la commune de Ratoma à Conakry, facilement accessible depuis Cosa, Bambéto, Wanindara et la route Le Prince."
+    },
+    {
+      "question": "Faut-il un rendez-vous pour le laboratoire d’analyses ou une échographie ?",
+      "answer": "Le laboratoire accueille dès 07h00 sans rendez-vous pour les prélèvements à jeun. Pour l’imagerie médicale et les consultations spécialisées, la prise de rendez-vous sur WhatsApp permet de réduire votre attente."
+    },
+    {
+      "question": "Quels modes de règlement et prises en charge acceptez-vous ?",
+      "answer": "Nous acceptons les paiements en espèces (GNF), par transfert mobile (Orange Money / Mobile Money) ainsi que les conventions et assurances santé partenaires. Contactez notre secrétariat sur WhatsApp pour vérifier votre couverture."
+    }
+  ],
+  "sectorExtra": {
+    "mode": "specialty-checker",
+    "kicker": "Accès & Prise de Rendez-vous",
+    "sectionTitle": "Sélection & Accès Rapide",
+    "sectionSubtitle": "Consultez nos accès directs à Enco5 – Sangoyah ou préparez votre message WhatsApp pré-rempli en 3 étapes.",
+    "ctaLabel": "Contacter sur WhatsApp",
+    "quickOptionsLabel": "Filtrer par rubrique",
+    "quickOptions": ["Tout voir", "Localisation", "Urgences 24h/24", "Pôles & Bilans"],
+    "items": [
+      {
+        "id": "addr-1",
+        "title": "Adresse à Enco5 – Sangoyah",
+        "category": "Localisation",
+        "meta": "Commune de Ratoma · Conakry",
+        "detail": "Enco5 – Sangoyah, Ratoma, Conakry, Guinée — accès direct depuis l’axe principal.",
+        "priceOrDelay": "Ouvert 24h/24",
+        "availability": "Repère Enco5",
+        "actionLabel": "Ouvrir l'itinéraire Google Maps",
+        "actionType": "maps"
+      },
+      {
+        "id": "wa-1",
+        "title": "Secrétariat & Urgences WhatsApp",
+        "category": "Urgences 24h/24",
+        "meta": "Accueil médical continu",
+        "detail": "+224 629 80 20 20 • Réponse rapide pour rendez-vous, tarifs et orientation urgente.",
+        "priceOrDelay": "Réponse immédiate",
+        "availability": "7j/7 · Garde continue",
+        "actionLabel": "Démarrer sur WhatsApp",
+        "actionType": "whatsapp"
+      },
+      {
+        "id": "mat-1",
+        "title": "Pôle Maternité & Suivi Prénatal",
+        "category": "Pôles & Bilans",
+        "meta": "Sages-femmes & échographie",
+        "detail": "Suivi complet de grossesse, accouchement sécurisé et chambres individuelles climatisées.",
+        "priceOrDelay": "Garde 24h/24",
+        "availability": "Équipe sur place",
+        "actionLabel": "Contacter la Maternité",
+        "actionType": "whatsapp"
+      },
+      {
+        "id": "lab-1",
+        "title": "Laboratoire & Imagerie Numérique",
+        "category": "Pôles & Bilans",
+        "meta": "Prélèvements dès 07h00",
+        "detail": "Bilans sanguins, échographies et radiographies sur place avec remise rapide des résultats.",
+        "priceOrDelay": "Résultats le jour même",
+        "availability": "Sur ou sans RDV",
+        "actionLabel": "Demander un examen",
+        "actionType": "whatsapp"
+      }
+    ]
+  },
+  "navigation": [
+    { "label": "Soins", "href": "#services" },
+    { "label": "Atouts", "href": "#atouts" },
+    { "label": "Rendez-vous", "href": "#offres" },
+    { "label": "Galerie", "href": "#galerie" },
+    { "label": "Contact", "href": "#contact" }
+  ],
+  "showVitflowPreviewBar": false
 }

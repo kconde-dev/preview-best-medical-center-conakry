@@ -11,7 +11,7 @@ export function SectionDivider({
     <div
       role="separator"
       aria-hidden="true"
-      className={`pointer-events-none max-w-6xl mx-auto px-4 sm:px-6 ${className}`}
+      className={`pointer-events-none max-w-7xl mx-auto px-6 lg:px-10 ${className}`}
     >
       <div className="relative flex items-center justify-center gap-3">
         <div className="h-[1px] flex-1 luxe-hairline opacity-75" />

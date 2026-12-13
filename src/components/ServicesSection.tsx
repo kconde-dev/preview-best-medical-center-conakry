@@ -1,27 +1,21 @@
 import { useEffect, useState } from 'react';
 import {
-  ArrowDownRight,
-  Award,
-  Briefcase,
   Check,
   CheckCheck,
   Clock,
   Copy,
-  Layers,
   MessageCircle,
-  ShieldCheck,
   Sparkles,
+  Stethoscope,
   X,
 } from 'lucide-react';
 import type { ResolvedClientConfig } from '../types/client';
 import type { ThemeTokens } from '../utils/themeEngine';
 import { useRevealOnScroll } from '../hooks/useRevealOnScroll';
-import { useHydrated } from '../hooks/useHydrated';
 import { getServiceFilterTabs } from '../utils/themeEngine';
 import { buildQuickRequestMessage, buildServiceInquiryUrl, buildWhatsAppUrl } from '../utils/whatsapp';
 import { SectionSkeleton } from './SectionSkeleton';
 import { SmartImage } from './SmartImage';
-import { SpotlightCard } from './SpotlightCard';
 
 interface ServicesSectionProps {
   config: ResolvedClientConfig;
@@ -43,10 +37,9 @@ export function ServicesSection({
   const { services, brand, contact, language, palette, categoryId } = config;
   const isEn = language === 'en';
   const isDark = palette.surfaceMode === 'dark';
-  const hydrated = useHydrated();
 
   const filterTabs = getServiceFilterTabs(services, language);
-  const [activeTab, setActiveTab] = useState<string>(filterTabs[0] ?? '');
+  const [activeTab, setActiveTab] = useState<string>(filterTabs[0] ?? 'Tout voir');
   const [localSelectedServices, setLocalSelectedServices] = useState<string[]>([]);
   const [copiedQuickPreview, setCopiedQuickPreview] = useState(false);
   const { ref: headerRef, isVisible: headerVisible, reducedMotion } =
@@ -90,12 +83,8 @@ export function ServicesSection({
           brandName: brand.shortName,
           needType:
             selectedServiceObjects.length > 1
-              ? isEn
-                ? `Bundled Express Quote (${selectedServiceObjects.length} services)`
-                : `Devis Express (${selectedServiceObjects.length} services)`
-              : isEn
-                ? 'Express Quote / Info'
-                : 'Devis Express / Aperçu Rapide',
+              ? `Demande groupée (${selectedServiceObjects.length} pôles)`
+              : 'Rendez-vous / Renseignement',
           selectedItem: selectedServiceObjects
             .map((item) => `${item.title} (${item.priceOrNote})`)
             .join(' + '),
@@ -108,6 +97,11 @@ export function ServicesSection({
     selectedServiceObjects.length > 0
       ? buildWhatsAppUrl(contact.whatsapp, quickPreviewMessage)
       : '';
+
+  const orientationWaHref = buildWhatsAppUrl(
+    contact.whatsapp,
+    `Bonjour ${brand.shortName}, j’ai besoin d’orientation médicale pour choisir le bon service à Enco5 – Sangoyah.`
+  );
 
   const handleCopyQuickPreview = async () => {
     if (!quickPreviewMessage) return;
@@ -137,84 +131,51 @@ export function ServicesSection({
       ? services
       : services.filter((item) => item.tag === activeTab);
 
-  const cardSurface = isDark ? tokens.surfaceCardDark : tokens.surfaceCardLight;
-  const mutedText = isDark ? 'text-zinc-300' : 'text-zinc-600';
-  const subtleMeta = isDark ? 'text-zinc-400' : 'text-zinc-500';
-  const dividerClass = isDark ? tokens.borderDark : tokens.borderLight;
-
-  const gridCols =
-    visibleServices.length === 1
-      ? 'grid-cols-1 max-w-2xl'
-      : visibleServices.length === 2 || visibleServices.length === 4
-        ? 'grid-cols-1 md:grid-cols-2'
-        : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3';
-
-  const renderAccentIcon = (idx: number) => {
-    const iconClass = 'w-4 h-4 shrink-0';
-    switch (idx % 4) {
-      case 0:
-        return <Layers className={iconClass} aria-hidden="true" />;
-      case 1:
-        return <Briefcase className={iconClass} aria-hidden="true" />;
-      case 2:
-        return <ShieldCheck className={iconClass} aria-hidden="true" />;
-      default:
-        return <Award className={iconClass} aria-hidden="true" />;
-    }
-  };
-
-  if (isLoading || !hydrated) {
+  if (isLoading) {
     return (
       <SectionSkeleton
         variant="services"
         tokens={tokens}
         isDark={isDark}
-        cardCount={services.length || 3}
+        cardCount={services.length || 6}
       />
     );
   }
 
   return (
-    <section id="services" className="scroll-mt-24 relative overflow-x-clip py-12 sm:py-16 px-4 sm:px-6">
-      <div className="relative max-w-6xl mx-auto space-y-7">
+    <section
+      id="services"
+      className="scroll-mt-24 w-full bg-[#F7FAF8] dark:bg-zinc-950/60 py-10 sm:py-14 lg:py-24"
+    >
+      <div className="max-w-7xl mx-auto px-6 lg:px-10 space-y-8">
         <div
           ref={headerRef}
-          className={`flex flex-col sm:flex-row sm:items-end justify-between gap-4 ${
+          className={`flex flex-col lg:flex-row lg:items-end justify-between gap-4 ${
             !reducedMotion ? `reveal-item ${headerVisible ? 'is-revealed' : ''}` : ''
           }`}
         >
           <div className="space-y-2 max-w-2xl">
-            <p className={`inline-flex items-center gap-2 ${tokens.kickerClass}`} style={{ color: 'var(--brand-accent)' }}>
-              <span className="inline-flex items-center gap-1.5" aria-hidden="true">
-                <span className="w-1.5 h-1.5 rotate-45 border border-[#D4AF37]/80 bg-gradient-to-br from-[#D4AF37] to-[#CBD5E1] shadow-[0_0_8px_rgba(212,175,55,0.7)]" />
-                <span className="inline-block w-4 h-[1.5px] rounded-full bg-gradient-to-r from-[#D4AF37] to-[#CBD5E1]" />
-              </span>
-              <span>{isEn ? 'Core Services' : 'Nos prestations'}</span>
+            <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#106B3A] dark:text-emerald-400">
+              <span className="w-2 h-2 rounded-full bg-[#DC2626]" aria-hidden="true" />
+              <span>{isEn ? 'Medical Departments' : 'Nos Pôles de Soins'}</span>
             </p>
             <h2
-              className={`font-display text-2xl sm:text-3xl font-bold text-balance ${tokens.headingTracking}`}
+              className={`font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 dark:text-white text-balance ${tokens.headingTracking}`}
             >
-              {isEn
-                ? `How ${brand.shortName} supports your goals`
-                : `Des solutions concrètes adaptées à Conakry`}
+              Des soins médicaux complets à Enco5 – Sangoyah
             </h2>
           </div>
-          <p className={`text-sm max-w-sm ${mutedText}`}>
-            {isEn
-              ? 'Filter by specialty or tap any card to launch a pre-filled WhatsApp inquiry.'
-              : 'Filtrez par pôle ou touchez une offre pour envoyer une demande pré-remplie sur WhatsApp.'}
+          <p className="text-sm sm:text-base max-w-md text-slate-600 dark:text-zinc-300 leading-relaxed">
+            Filtrez par spécialité ou demandez un rendez-vous direct sur WhatsApp pour chaque service.
           </p>
         </div>
 
-        {/* Interactive Offer / Category Filter Tabs */}
+        {/* 5-Tab Horizontal Snap Specialty Filter Bar */}
         {filterTabs.length > 0 && (
           <div
-            className={`flex items-center gap-2 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 ${
-              !reducedMotion ? `reveal-item ${headerVisible ? 'is-revealed' : ''}` : ''
-            }`}
-            style={!reducedMotion ? { transitionDelay: '70ms' } : undefined}
+            className="flex items-center gap-2.5 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1 -mx-6 px-6 lg:mx-0 lg:px-0"
             role="group"
-            aria-label={isEn ? 'Filter services by specialty' : 'Filtrer les services'}
+            aria-label="Filtrer les services par spécialité"
           >
             {filterTabs.map((tab) => {
               const active = activeTab === tab;
@@ -224,284 +185,163 @@ export function ServicesSection({
                   type="button"
                   onClick={() => setActiveTab(tab)}
                   aria-pressed={active}
-                  className={`transform-gpu min-h-[44px] px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 border transition-all duration-200 ${
-                    reducedMotion ? '' : 'active:scale-[0.97]'
-                  } ${tokens.radiusButton} ${
+                  className={`snap-start min-h-[44px] px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 border transition-all duration-150 active:scale-[0.97] ${
                     active
-                      ? 'specular-pill-active shadow-md ring-1 ring-[#D4AF37]/60'
-                      : `${dividerClass} ${
-                          isDark
-                            ? 'bg-zinc-900/80 text-zinc-300 hover:bg-zinc-800 hover:border-[#CBD5E1]/60 hover:text-white'
-                            : 'bg-white text-zinc-700 hover:bg-zinc-50 hover:border-[#CBD5E1] hover:text-zinc-950'
-                        }`
+                      ? 'bg-[#0A4223] text-white border-[#0A4223] shadow-sm'
+                      : 'bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-zinc-700 hover:border-[#106B3A] hover:text-[#0A4223]'
                   }`}
-                  style={
-                    active
-                      ? {
-                          backgroundColor: 'var(--brand-primary)',
-                          color: 'var(--brand-on-primary)',
-                        }
-                      : undefined
-                  }
                 >
-                  <span className="inline-flex items-center gap-1.5">
-                    {active && (
-                      <span
-                        className="w-1.5 h-1.5 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#CBD5E1] shadow-[0_0_6px_rgba(212,175,55,0.85)] shrink-0"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span>{tab}</span>
-                  </span>
+                  {tab}
                 </button>
               );
             })}
           </div>
         )}
 
-        <div key={`${categoryId}-${activeTab || 'all'}`} className="relative">
-          {/* Slow-drifting keyed ambient aura behind the service cards constellation */}
-          <div
-            aria-hidden="true"
-            className="aura-cards-a pointer-events-none absolute -top-10 -left-10 w-[260px] h-[260px] sm:w-[400px] sm:h-[400px] rounded-full blur-3xl transform-gpu opacity-70 dark:opacity-85"
-            style={{
-              background: isDark
-                ? 'radial-gradient(circle, rgb(var(--metal-rgb) / 0.16) 0%, rgb(var(--brand-accent-rgb) / 0.14) 48%, transparent 74%)'
-                : 'radial-gradient(circle, rgb(var(--metal-rgb) / 0.18) 0%, rgb(var(--brand-accent-rgb) / 0.1) 50%, transparent 74%)',
-            }}
-          />
-          <div
-            aria-hidden="true"
-            className="aura-cards-b pointer-events-none absolute -bottom-12 -right-8 w-[280px] h-[280px] sm:w-[440px] sm:h-[440px] rounded-full blur-3xl transform-gpu opacity-70 dark:opacity-85"
-            style={{
-              background: isDark
-                ? 'radial-gradient(circle, rgb(var(--brand-primary-rgb) / 0.28) 0%, rgb(var(--metal-secondary-rgb) / 0.14) 48%, transparent 75%)'
-                : 'radial-gradient(circle, rgb(var(--brand-primary-rgb) / 0.11) 0%, rgb(var(--metal-secondary-rgb) / 0.16) 52%, transparent 76%)',
-            }}
-          />
+        {/* 3-Column Equal-Height Service Cards Grid */}
+        <div
+          key={`${categoryId}-${activeTab}`}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 animate-state-swap"
+        >
+          {visibleServices.map((service) => {
+            const waHref = buildServiceInquiryUrl(
+              contact.whatsapp,
+              brand.shortName,
+              service.title,
+              language
+            );
+            const isSelected = activeServiceTitles.includes(service.title);
 
-          <div className={`relative z-10 grid ${gridCols} gap-4 sm:gap-5 animate-state-swap`}>
-            {visibleServices.map((service, index) => {
-              const waHref = buildServiceInquiryUrl(
-                contact.whatsapp,
-                brand.shortName,
-                service.title,
-                language
-              );
-              const numPrefix = String(index + 1).padStart(2, '0');
-              const isSelected = activeServiceTitles.includes(service.title);
-
-              return (
-                <div
-                  key={`${categoryId}-${activeTab || 'all'}-${service.title}`}
-                  onClick={(e) => {
-                    if ((e.target as HTMLElement).closest('a, button')) return;
-                    toggleServiceSelection(service.title);
-                  }}
-                  className="group/service relative flex cursor-pointer"
-                >
-                  {/* Individual slow-drifting aura orb anchored behind each service card */}
-                  <div
-                    aria-hidden="true"
-                    className={`aura-card-glow pointer-events-none absolute -inset-2 rounded-[1.5rem] blur-2xl transition-opacity duration-500 transform-gpu ${
-                      isSelected ? 'opacity-95' : 'opacity-55 group-hover/service:opacity-95'
-                    }`}
-                    style={{
-                      animationDelay: `${index * -2.3}s`,
-                      background: isDark
-                        ? 'radial-gradient(ellipse at 30% 25%, rgb(var(--metal-rgb) / 0.22) 0%, rgb(var(--brand-accent-rgb) / 0.16) 46%, transparent 78%)'
-                        : 'radial-gradient(ellipse at 30% 25%, rgb(var(--metal-rgb) / 0.2) 0%, rgb(var(--brand-accent-rgb) / 0.12) 46%, transparent 78%)',
-                    }}
-                  />
-                  <SpotlightCard
-                    as="article"
-                    reveal={activeTab === (filterTabs[0] ?? '')}
-                    staggerMs={index * 70}
-                    className={`relative z-10 w-full luxury-card-rim flex flex-col justify-between ${cardSurface} ${tokens.radiusCard} ${tokens.shadowCard} transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl hover:border-[#D4AF37]/75 ${
-                      isSelected ? 'specular-card-selected -translate-y-1 ring-1 ring-[#D4AF37]/50' : ''
-                    }`}
-                  >
-                    {/* Specular gold & silver corner brackets */}
-                    <span
-                      aria-hidden="true"
-                      className={`pointer-events-none absolute top-0 left-0 w-3.5 h-3.5 border-t-2 border-l-2 rounded-tl-[inherit] transition-all duration-300 ${
-                        isSelected
-                          ? 'border-[#D4AF37] opacity-100'
-                          : 'border-[#D4AF37]/50 opacity-0 group-hover/service:opacity-100'
-                      }`}
+            return (
+              <article
+                key={`${categoryId}-${service.title}`}
+                className={`group h-full flex flex-col overflow-hidden rounded-2xl border bg-white dark:bg-zinc-900 transition-all duration-200 ${
+                  isSelected
+                    ? 'border-[#106B3A] ring-2 ring-[#106B3A]/25 shadow-md'
+                    : 'border-slate-200 dark:border-zinc-800 shadow-sm hover:shadow-md hover:border-emerald-300'
+                }`}
+              >
+                {service.imageUrl && (
+                  <div className="relative overflow-hidden bg-slate-100 dark:bg-zinc-800">
+                    <SmartImage
+                      src={service.imageUrl}
+                      alt={`${service.title} à Best Medical Center, Conakry`}
+                      categoryId={categoryId}
+                      neighborhood={contact.neighborhood}
+                      aspectClass="aspect-[16/10]"
+                      imgClassName="transition-transform duration-500 ease-out group-hover:scale-105"
                     />
-                    <span
-                      aria-hidden="true"
-                      className={`pointer-events-none absolute bottom-0 right-0 w-3.5 h-3.5 border-b-2 border-r-2 rounded-br-[inherit] transition-all duration-300 ${
-                        isSelected
-                          ? 'border-[#CBD5E1] opacity-100'
-                          : 'border-[#CBD5E1]/50 opacity-0 group-hover/service:opacity-100'
-                      }`}
-                    />
+                    <span className="absolute top-3 left-3 inline-flex items-center px-3 py-1 rounded-full bg-white/95 dark:bg-zinc-950/90 text-[#0A4223] dark:text-emerald-300 text-xs font-semibold shadow-xs border border-slate-200/80 dark:border-zinc-700">
+                      {service.tag}
+                    </span>
 
-                    {service.imageUrl && (
-                      <div className="relative overflow-hidden">
-                        <SmartImage
-                          src={service.imageUrl}
-                          alt={service.title}
-                          categoryId={categoryId}
-                          neighborhood={contact.neighborhood}
-                          aspectClass="aspect-[16/10]"
-                          imgClassName="transition-transform duration-700 ease-out group-hover/service:scale-105 group-hover:scale-105"
-                        />
-                        <span
-                          className="absolute top-3 left-3 inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-md bg-zinc-950/80 backdrop-blur-md text-xs font-mono-tabular font-bold border border-[#CBD5E1]/35 shadow-xs"
-                          style={{ color: 'var(--metal-soft)' }}
-                          aria-hidden="true"
-                        >
-                          <span className="w-1.5 h-1.5 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#CBD5E1]" />
-                          <span>{numPrefix}</span>
-                        </span>
-                        {isSelected && (
-                          <span className="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-zinc-950/90 backdrop-blur-md text-[11px] font-semibold text-[#E8CC6E] border border-[#D4AF37]/75 shadow-sm animate-state-swap">
-                            <Check className="w-3 h-3 shrink-0 text-[#D4AF37]" aria-hidden="true" />
-                            <span>{isEn ? 'Selected for quote' : 'Sélectionné'}</span>
-                          </span>
-                        )}
-                      </div>
+                    {service.availability && (
+                      <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-950/80 backdrop-blur-xs text-white text-[11px] font-medium">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+                        <span>{service.availability}</span>
+                      </span>
                     )}
+                  </div>
+                )}
 
-                    <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between">
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="inline-flex items-center gap-2 text-xs font-semibold">
-                            <span
-                              className={`w-7 h-7 flex items-center justify-center shrink-0 border border-[var(--metal-secondary)]/45 dark:border-white/15 group-hover/service:border-[var(--metal-primary)]/75 transition-colors ${tokens.radiusInner}`}
-                              style={{
-                                backgroundColor: 'rgb(var(--brand-secondary-rgb) / 0.12)',
-                                color: isDark ? 'var(--metal-soft)' : 'var(--brand-secondary)',
-                              }}
-                            >
-                              {renderAccentIcon(index)}
-                            </span>
-                            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold border border-[var(--metal-secondary)]/35 dark:border-white/15 bg-black/[0.02] dark:bg-white/[0.03] text-zinc-700 dark:text-zinc-300">
-                              {service.tag}
-                            </span>
-                          </div>
+                <div className="p-6 flex-1 flex flex-col">
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white leading-snug">
+                        {service.title}
+                      </h3>
+                      <button
+                        type="button"
+                        onClick={() => toggleServiceSelection(service.title)}
+                        aria-pressed={isSelected}
+                        aria-label={
+                          isSelected
+                            ? `Retirer ${service.title} de ma demande`
+                            : `Ajouter ${service.title} à ma demande`
+                        }
+                        className={`shrink-0 inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-3 rounded-full text-xs font-semibold border transition-colors ${
+                          isSelected
+                            ? 'bg-[#0A4223] text-white border-[#0A4223]'
+                            : 'bg-emerald-50/70 dark:bg-zinc-800 text-[#0A4223] dark:text-emerald-300 border-emerald-200 dark:border-zinc-700 hover:bg-emerald-100'
+                        }`}
+                      >
+                        {isSelected ? (
+                          <span className="inline-flex items-center gap-1">
+                            <Check className="w-3 h-3" aria-hidden="true" />
+                            <span>Ajouté</span>
+                          </span>
+                        ) : (
+                          <span>+ Sélectionner</span>
+                        )}
+                      </button>
+                    </div>
 
-                          {!service.imageUrl && (
-                            <span className="inline-flex items-center gap-1.5 text-xs font-mono-tabular font-semibold">
-                              {isSelected && (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#D4AF37]/15 text-[#D4AF37] border border-[#D4AF37]/50 text-[11px] font-sans">
-                                  <Check className="w-3 h-3" aria-hidden="true" />
-                                  <span>{isEn ? 'Active' : 'Actif'}</span>
-                                </span>
-                              )}
-                              <span className={subtleMeta}>{numPrefix}</span>
-                            </span>
-                          )}
-                        </div>
+                    <p className="text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
+                      {service.description}
+                    </p>
 
-                        <h3 className="font-display text-lg sm:text-xl font-bold leading-snug">
-                          {service.title}
-                        </h3>
-
-                        <p className={`text-sm leading-relaxed ${mutedText}`}>{service.description}</p>
-                      </div>
-
-                      <div className={`pt-4 mt-5 border-t ${dividerClass} space-y-3`}>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[var(--metal-secondary)]/40 dark:border-white/15 bg-black/[0.02] dark:bg-white/[0.03] text-xs sm:text-sm font-semibold tabular-nums">
-                            <Clock
-                              className="w-3.5 h-3.5 shrink-0 text-[#D4AF37]"
+                    {service.features && service.features.length > 0 && (
+                      <ul className="space-y-1.5 pt-1">
+                        {service.features.slice(0, 3).map((feat) => (
+                          <li
+                            key={feat}
+                            className="flex items-start gap-2 text-xs sm:text-sm text-slate-700 dark:text-zinc-200 leading-snug"
+                          >
+                            <Check
+                              className="w-4 h-4 shrink-0 mt-0.5 text-[#106B3A] dark:text-emerald-400"
                               aria-hidden="true"
                             />
-                            <span>{service.priceOrNote}</span>
-                          </span>
+                            <span>{feat}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
 
-                          <button
-                            type="button"
-                            onClick={() => toggleServiceSelection(service.title)}
-                            aria-pressed={isSelected}
-                            className={`transform-gpu inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold border transition-all duration-150 ${
-                              reducedMotion ? '' : 'active:scale-[0.97]'
-                            } ${tokens.radiusButton} ${
-                              isSelected
-                                ? 'specular-pill-active shadow-sm'
-                                : `${dividerClass} hover:border-[#D4AF37]/70 hover:bg-black/5 dark:hover:bg-white/5`
-                            }`}
-                            style={
-                              isSelected
-                                ? {
-                                    backgroundColor: 'var(--brand-primary)',
-                                    color: 'var(--brand-on-primary)',
-                                  }
-                                : undefined
-                            }
-                          >
-                            {isSelected ? (
-                              <>
-                                <Check className="w-3.5 h-3.5 shrink-0 text-[#E8CC6E]" aria-hidden="true" />
-                                <span>{isEn ? 'Selected' : 'Sélectionné'}</span>
-                              </>
-                            ) : (
-                              <>
-                                <Sparkles className="w-3.5 h-3.5 shrink-0 text-[#D4AF37]" aria-hidden="true" />
-                                <span>{isEn ? 'Select offer' : 'Sélectionner cette offre'}</span>
-                              </>
-                            )}
-                          </button>
-                        </div>
-
-                        <a
-                          href={waHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={`btn-sheen transform-gpu inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap w-full border border-[#D4AF37]/50 shadow-sm transition-all duration-150 hover:opacity-95 hover:border-[#D4AF37] ${
-                            reducedMotion ? '' : 'active:scale-[0.97]'
-                          } ${tokens.radiusButton}`}
-                          style={{
-                            backgroundColor: isSelected ? 'var(--brand-primary)' : 'rgb(var(--brand-primary-rgb) / 0.12)',
-                            color: isSelected ? 'var(--brand-on-primary)' : isDark ? '#ffffff' : 'var(--brand-primary)',
-                          }}
-                        >
-                          <MessageCircle className="w-4 h-4 shrink-0 text-[#D4AF37]" aria-hidden="true" />
-                          <span>{isEn ? 'Inquire on WhatsApp' : 'Demander sur WhatsApp'}</span>
-                        </a>
+                  <div className="mt-auto pt-5">
+                    <div className="pt-4 border-t border-slate-100 dark:border-zinc-800 space-y-3">
+                      <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-700 dark:text-zinc-300">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-[#0A4223] dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800">
+                          <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          <span>{service.priceOrNote}</span>
+                        </span>
                       </div>
+
+                      <a
+                        href={waHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#0A4223] hover:bg-[#106B3A] text-white text-sm font-semibold shadow-xs transition-all duration-150 active:scale-[0.98]"
+                      >
+                        <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>Demander sur WhatsApp</span>
+                      </a>
                     </div>
-                  </SpotlightCard>
+                  </div>
                 </div>
-              );
-            })}
-          </div>
+              </article>
+            );
+          })}
         </div>
 
-        {/* Inline Interactive "Aperçu Rapide · Devis Express" Bundled Sync Bar */}
+        {/* Bundled Multi-Service Selection Bar */}
         {selectedServiceObjects.length > 0 && (
           <div
             key={selectionSignature}
             role="region"
             aria-live="polite"
-            aria-label={isEn ? 'Quick WhatsApp Quote Preview' : 'Aperçu Rapide WhatsApp'}
-            className={`animate-state-swap animate-preview-sync relative overflow-hidden p-4 sm:p-5 border border-[#D4AF37]/60 ${cardSurface} ${tokens.radiusCard} shadow-lg`}
-            style={{
-              boxShadow:
-                '0 18px 36px -14px rgba(212, 175, 55, 0.25), inset 0 1px 0 rgba(203, 213, 225, 0.45)',
-            }}
+            aria-label="Aperçu demande WhatsApp"
+            className="animate-state-swap rounded-2xl border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-zinc-900 p-5 sm:p-6 shadow-md"
           >
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] luxe-hairline" aria-hidden="true" />
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div className="space-y-2 min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider" style={{ color: '#D4AF37' }}>
+                  <span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-[#0A4223] dark:text-emerald-300">
                     <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span>{isEn ? 'Express Quote Preview' : 'Aperçu Rapide · Devis Express'}</span>
+                    <span>Demande groupée prête pour WhatsApp</span>
                   </span>
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border border-[#D4AF37]/50 bg-[#D4AF37]/12 text-[#D4AF37] tabular-nums">
-                    {selectedServiceObjects.length}{' '}
-                    {selectedServiceObjects.length > 1
-                      ? isEn
-                        ? 'services selected'
-                        : 'services sélectionnés'
-                      : isEn
-                        ? 'service selected'
-                        : 'service sélectionné'}
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-[#0A4223]">
+                    {selectedServiceObjects.length} pôle{selectedServiceObjects.length > 1 ? 's' : ''}
                   </span>
                 </div>
 
@@ -511,27 +351,20 @@ export function ServicesSection({
                       key={item.title}
                       type="button"
                       onClick={() => toggleServiceSelection(item.title)}
-                      aria-label={
-                        isEn ? `Remove ${item.title}` : `Retirer ${item.title}`
-                      }
-                      className={`inline-flex items-center gap-1.5 min-h-[32px] px-2.5 py-1 rounded-full text-xs font-medium border ${dividerClass} hover:border-[#D4AF37]/65 transition-colors`}
+                      className="inline-flex items-center gap-1.5 min-h-[32px] px-3 py-1 rounded-full text-xs font-medium border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 hover:border-emerald-500"
                     >
-                      <span className="truncate max-w-[200px]">{item.title}</span>
+                      <span>{item.title}</span>
                       <X className="w-3 h-3 shrink-0 opacity-70" aria-hidden="true" />
                     </button>
                   ))}
                 </div>
 
-                <p className={`text-xs sm:text-sm leading-relaxed line-clamp-2 ${mutedText}`}>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
                   {quickPreviewMessage}
                 </p>
-                <div className={`inline-flex items-center gap-1.5 text-[11px] font-medium ${subtleMeta}`}>
-                  <CheckCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
-                  <span>
-                    {isEn
-                      ? 'Synced with the simulator below and the mobile WhatsApp bar.'
-                      : 'Synchronisé avec le simulateur et la barre WhatsApp mobile.'}
-                  </span>
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+                  <CheckCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>Synchronisé avec le simulateur de rendez-vous ci-dessous.</span>
                 </div>
               </div>
 
@@ -539,52 +372,36 @@ export function ServicesSection({
                 <button
                   type="button"
                   onClick={handleCopyQuickPreview}
-                  className={`transform-gpu inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold border transition-all duration-150 active:scale-[0.97] ${tokens.radiusButton} ${
-                    copiedQuickPreview
-                      ? 'border-[#D4AF37]/75 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-                      : `${dividerClass} hover:border-[#CBD5E1]`
-                  }`}
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs sm:text-sm font-semibold hover:border-[#106B3A]"
                 >
                   {copiedQuickPreview ? (
                     <>
-                      <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span>{isEn ? 'Copied' : 'Copié'}</span>
+                      <Check className="w-4 h-4 text-emerald-600" aria-hidden="true" />
+                      <span>Copié ✓</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="w-3.5 h-3.5 shrink-0" style={{ color: '#D4AF37' }} aria-hidden="true" />
-                      <span>{isEn ? 'Copy' : 'Copier'}</span>
+                      <Copy className="w-4 h-4 text-[#106B3A]" aria-hidden="true" />
+                      <span>Copier</span>
                     </>
                   )}
                 </button>
 
                 <a
-                  href="#offres"
-                  className={`transform-gpu inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold border ${dividerClass} hover:border-[#D4AF37]/60 transition-all duration-150 active:scale-[0.97] ${tokens.radiusButton}`}
-                >
-                  <span>{isEn ? 'Customize' : 'Personnaliser'}</span>
-                  <ArrowDownRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                </a>
-
-                <a
                   href={quickPreviewWaHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`btn-sheen transform-gpu inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap border border-[#D4AF37]/60 shadow-sm hover:opacity-95 active:scale-[0.97] transition-all duration-150 ${tokens.radiusButton}`}
-                  style={{
-                    backgroundColor: 'var(--brand-primary)',
-                    color: 'var(--brand-on-primary)',
-                  }}
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2 rounded-xl bg-[#0A4223] hover:bg-[#106B3A] text-white text-xs sm:text-sm font-semibold whitespace-nowrap shadow-sm"
                 >
                   <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{isEn ? 'Send on WhatsApp' : 'Envoyer sur WhatsApp'}</span>
+                  <span>Envoyer sur WhatsApp</span>
                 </a>
 
                 <button
                   type="button"
                   onClick={clearAllSelections}
-                  aria-label={isEn ? 'Clear selected services' : 'Effacer la sélection'}
-                  className={`transform-gpu inline-flex items-center justify-center min-h-[44px] min-w-[44px] border ${dividerClass} hover:border-[#CBD5E1] active:scale-[0.97] transition-all duration-150 ${tokens.radiusButton}`}
+                  aria-label="Effacer la sélection"
+                  className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl border border-slate-200 dark:border-zinc-700 hover:bg-slate-50"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -592,6 +409,32 @@ export function ServicesSection({
             </div>
           </div>
         )}
+
+        {/* Post-Grid Patient Orientation Banner */}
+        <div className="rounded-2xl bg-[#0F3D24] text-white p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-md">
+          <div className="flex items-start gap-4 max-w-2xl">
+            <span className="w-11 h-11 rounded-xl bg-white/12 border border-white/20 flex items-center justify-center shrink-0">
+              <Stethoscope className="w-5 h-5 text-emerald-300" aria-hidden="true" />
+            </span>
+            <div>
+              <h3 className="font-display text-lg sm:text-xl font-bold">
+                Besoin d’orientation ? Parlez à un conseiller sur WhatsApp
+              </h3>
+              <p className="text-sm text-emerald-100/90 mt-1">
+                Indiquez vos symptômes ou l’examen souhaité : notre accueil médical vous oriente vers le bon pôle à Enco5 – Sangoyah.
+              </p>
+            </div>
+          </div>
+          <a
+            href={orientationWaHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-xl bg-white hover:bg-emerald-50 text-[#0A4223] text-sm font-bold whitespace-nowrap shadow-sm transition-transform active:scale-[0.98] shrink-0"
+          >
+            <MessageCircle className="w-4 h-4 shrink-0 text-[#106B3A]" aria-hidden="true" />
+            <span>Parler à un conseiller</span>
+          </a>
+        </div>
       </div>
     </section>
   );

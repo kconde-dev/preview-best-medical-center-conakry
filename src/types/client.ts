@@ -108,6 +108,8 @@ export interface ServiceItem {
   description: string;
   tag: string;
   priceOrNote: string;
+  availability?: string;
+  features?: string[];
   imageUrl?: string;
 }
 
@@ -172,10 +174,13 @@ export interface SectorExtraItem {
   detail: string;
   priceOrDelay: string;
   availability?: string;
+  actionLabel?: string;
+  actionType?: 'maps' | 'whatsapp' | 'phone';
 }
 
 export interface SectorExtraConfig {
   mode: SectorInteractionMode;
+  kicker?: string;
   sectionTitle: string;
   sectionSubtitle: string;
   ctaLabel: string;

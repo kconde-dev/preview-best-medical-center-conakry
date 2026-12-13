@@ -212,12 +212,41 @@ test('All 15 Conakry presets and default client.json pass strict validation and 
   const raw = JSON.parse(fs.readFileSync(clientJsonPath, 'utf-8')) as ClientConfig;
   const jsonErrors = validateClientConfig(raw);
   assert.deepEqual(jsonErrors, [], `client.json validation failed: ${jsonErrors.join(', ')}`);
-  assert.equal(raw.isLiveClient, false);
-  assert.equal(raw.showVitflowPreviewBar, true);
-  assert.ok(raw.images.gallery.length >= 3);
-  assert.ok(raw.stats && raw.stats.length >= 2);
+  assert.equal(raw.isLiveClient, true);
+  assert.equal(raw.showVitflowPreviewBar, false);
+  assert.equal(raw.brand.name, 'Best Medical Center');
+  assert.ok(raw.images.gallery.length >= 4);
+  assert.ok(raw.stats && raw.stats.length >= 3);
   assert.ok(raw.testimonials && raw.testimonials.length >= 3);
+  assert.ok(raw.faqs && raw.faqs.length >= 5);
   assert.ok(raw.testimonialsSection?.title && raw.testimonialsSection.title.trim().length > 0);
+  assert.ok(raw.sectorExtra.ctaLabel && raw.sectorExtra.ctaLabel.trim().length > 0);
+
+  const bmcMetrics = buildSignatureMetrics(raw);
+  assert.equal(bmcMetrics.length, 3);
+  assert.notEqual(bmcMetrics[1].value, bmcMetrics[2].value);
+
+  const bmcQuickMsg = buildQuickRequestMessage({
+    brandName: raw.brand.shortName,
+    needType: 'Prendre rendez-vous',
+    selectedItem: 'Imagerie médicale',
+    preferredTime: 'Demain matin',
+    visitorName: 'Mariama',
+    neighborhood: raw.contact.neighborhood,
+    lang: 'fr',
+  });
+  assert.ok(bmcQuickMsg.includes('Créneau souhaité : Demain matin.'));
+
+  const bmcFormMsg = buildContactFormMessage({
+    brandName: raw.brand.name,
+    fullName: 'Ibrahima Camara',
+    phone: '+224 629 80 20 20',
+    subject: 'Maternité',
+    callbackRequested: true,
+    neighborhood: raw.contact.neighborhood,
+    lang: 'fr',
+  });
+  assert.ok(bmcFormMsg.includes('Rappel téléphonique souhaité : Oui'));
 });
 
 test('All 15 categories expose 4 tailored French nav items and support client.json overrides', () => {

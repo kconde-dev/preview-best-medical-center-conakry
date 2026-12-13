@@ -1,5 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Check, CheckCheck, Copy, MessageCircle, Send, Sparkles, X } from 'lucide-react';
+import {
+  ArrowUpRight,
+  CalendarClock,
+  Check,
+  CheckCheck,
+  Copy,
+  ExternalLink,
+  MapPin,
+  MessageCircle,
+  Send,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import type { ResolvedClientConfig } from '../types/client';
 import type { ThemeTokens } from '../utils/themeEngine';
 import { useRevealOnScroll } from '../hooks/useRevealOnScroll';
@@ -8,7 +20,6 @@ import {
   buildQuickRequestUrl,
   buildSectorInquiryUrl,
 } from '../utils/whatsapp';
-import { SpotlightCard } from './SpotlightCard';
 
 interface SectorExtraSectionProps {
   config: ResolvedClientConfig;
@@ -23,36 +34,95 @@ export function SectorExtraSection({
   selectedServices = [],
   onClearSelectedServices,
 }: SectorExtraSectionProps) {
-  const { sectorExtra, brand, contact, language, palette } = config;
+  const { sectorExtra, brand, contact, language } = config;
   const isEn = language === 'en';
-  const isDark = palette.surfaceMode === 'dark';
-
-  const cardSurface = isDark ? tokens.surfaceCardDark : tokens.surfaceCardLight;
-  const mutedText = isDark ? 'text-zinc-300' : 'text-zinc-600';
-  const subtleMeta = isDark ? 'text-zinc-400' : 'text-zinc-500';
-  const dividerClass = isDark ? tokens.borderDark : tokens.borderLight;
 
   const quickOpts = sectorExtra.quickOptions ?? [];
-  const secondaryOpts = sectorExtra.secondaryOptions ?? [];
+  const allTabValue = quickOpts[0] ?? 'Tout voir';
 
-  const defaultIntentChips = isEn
-    ? ['Request a quote', 'Book appointment', 'Check rates', 'Ask a question']
-    : ['Demander un devis', 'Prendre rendez-vous', 'Voir les tarifs', 'Poser une question'];
+  const intentOptions = [
+    'Prendre rendez-vous',
+    'Demander un devis',
+    'Urgence / Garde 24h',
+    'Poser une question',
+  ];
 
-  const [intentChip, setIntentChip] = useState<string>(defaultIntentChips[0]);
-  const [selectedPrimary, setSelectedPrimary] = useState<string>(quickOpts[0] ?? '');
-  const [selectedSecondary, setSelectedSecondary] = useState<string>(secondaryOpts[0] ?? '');
+  const departmentChips = [
+    'Imagerie',
+    'Maternité',
+    'Chirurgie',
+    'Laboratoire',
+    'Consultation générale',
+    'Dentisterie',
+    'Urgence',
+  ];
+
+  const timingOptions = [
+    'Aujourd’hui',
+    'Demain matin',
+    'Demain après-midi',
+    'Urgent maintenant',
+  ];
+
+  const [selectedFilter, setSelectedFilter] = useState<string>(allTabValue);
+  const [intentChip, setIntentChip] = useState<string>(intentOptions[0]);
+  const [selectedDepartment, setSelectedDepartment] = useState<string>(departmentChips[0]);
+  const [preferredTime, setPreferredTime] = useState<string>(timingOptions[0]);
   const [selectedOfferId, setSelectedOfferId] = useState<string | null>(null);
   const [visitorName, setVisitorName] = useState<string>('');
   const [customNote, setCustomNote] = useState<string>('');
   const [copiedMessage, setCopiedMessage] = useState<boolean>(false);
-  const [syncPulseCount, setSyncPulseCount] = useState<number>(0);
   const [isSyncedFlash, setIsSyncedFlash] = useState<boolean>(false);
   const prevPreviewRef = useRef<string | null>(null);
 
   const { ref: headerRef, isVisible: headerVisible, reducedMotion } =
     useRevealOnScroll<HTMLDivElement>();
   const { ref: panelRef, isVisible: panelVisible } = useRevealOnScroll<HTMLDivElement>();
+
+  const selectedServicesSummary =
+    selectedServices.length > 0 ? selectedServices.join(' + ') : null;
+
+  const selectedOffer = selectedOfferId
+    ? sectorExtra.items.find((item) => item.id === selectedOfferId) ?? null
+    : null;
+
+  const activeSubject = selectedOffer
+    ? `${selectedOffer.title} (${selectedOffer.priceOrDelay})`
+    : selectedServicesSummary || selectedDepartment;
+
+  const previewParams = {
+    brandName: brand.shortName,
+    needType: intentChip,
+    selectedItem: activeSubject,
+    preferredTime,
+    visitorName,
+    note: customNote,
+    neighborhood: contact.neighborhood,
+    lang: language,
+  };
+
+  const previewMessage = buildQuickRequestMessage(previewParams);
+  const previewActionUrl = buildQuickRequestUrl({
+    whatsapp: contact.whatsapp,
+    ...previewParams,
+  });
+
+  useEffect(() => {
+    if (prevPreviewRef.current === null) {
+      prevPreviewRef.current = previewMessage;
+      return;
+    }
+    if (prevPreviewRef.current !== previewMessage) {
+      prevPreviewRef.current = previewMessage;
+      setIsSyncedFlash(true);
+    }
+  }, [previewMessage]);
+
+  useEffect(() => {
+    if (!isSyncedFlash) return;
+    const timer = window.setTimeout(() => setIsSyncedFlash(false), 900);
+    return () => window.clearTimeout(timer);
+  }, [isSyncedFlash]);
 
   const handleCopyMessage = async (textToCopy: string) => {
     let copied = false;
@@ -85,473 +155,18 @@ export function SectorExtraSection({
     window.setTimeout(() => setCopiedMessage(false), 2200);
   };
 
-  const triggerPreviewSync = (previewText: string) => {
-    if (prevPreviewRef.current === null) {
-      prevPreviewRef.current = previewText;
-      return;
-    }
-    if (prevPreviewRef.current !== previewText) {
-      prevPreviewRef.current = previewText;
-      setSyncPulseCount((c) => c + 1);
-      setIsSyncedFlash(true);
-    }
-  };
-
-  useEffect(() => {
-    if (!isSyncedFlash) return;
-    const timer = window.setTimeout(() => setIsSyncedFlash(false), 1100);
-    return () => window.clearTimeout(timer);
-  }, [isSyncedFlash, syncPulseCount]);
-
-  const selectedServicesSummary =
-    selectedServices.length > 0 ? selectedServices.join(' + ') : null;
-
-  const activeSyncedItemTitle =
-    selectedOfferId
-      ? sectorExtra.items.find((item) => item.id === selectedOfferId)?.title ?? null
-      : selectedServicesSummary;
-
-  const renderMessagePreviewBox = (previewText: string, ctaHref: string) => (
-    <div
-      className={`relative overflow-hidden p-4 sm:p-5 border ${dividerClass} ${tokens.radiusInner} space-y-3.5 transition-colors duration-200`}
-      style={{
-        backgroundColor: isDark
-          ? 'rgb(var(--brand-primary-rgb) / 0.16)'
-          : 'rgb(var(--brand-primary-rgb) / 0.045)',
-      }}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="inline-flex items-center gap-1.5 font-semibold">
-          <Sparkles className="w-3.5 h-3.5" style={{ color: '#D4AF37' }} aria-hidden="true" />
-          <span>
-            {isEn ? 'WhatsApp Message Preview' : 'Aperçu du message WhatsApp prêt à envoyer'}
-          </span>
-        </span>
-        <span className={`tabular-nums transition-colors duration-200 ${isSyncedFlash ? 'font-semibold' : subtleMeta}`}
-          style={isSyncedFlash ? { color: isDark ? '#E8CC6E' : 'var(--brand-primary)' } : undefined}
-        >
-          {isSyncedFlash
-            ? isEn
-              ? 'Preview synced'
-              : 'Aperçu synchronisé'
-            : `→ ${brand.shortName} · ${contact.phoneDisplay}`}
-        </span>
-      </div>
-
-      {activeSyncedItemTitle && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#D4AF37]/50 bg-[#D4AF37]/10 px-3 py-1.5 text-xs">
-          <span className="inline-flex items-center gap-1.5 font-semibold min-w-0">
-            <Check className="w-3.5 h-3.5 shrink-0" style={{ color: '#D4AF37' }} aria-hidden="true" />
-            <span className="truncate">
-              {isEn ? 'Selected:' : 'Sélection active :'} {activeSyncedItemTitle}
-            </span>
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedOfferId(null);
-              onClearSelectedServices?.();
-            }}
-            aria-label={isEn ? 'Clear selection' : 'Retirer la sélection'}
-            className="inline-flex items-center justify-center w-6 h-6 rounded hover:bg-black/10 dark:hover:bg-white/10 transition-colors"
-          >
-            <X className="w-3.5 h-3.5" aria-hidden="true" />
-          </button>
-        </div>
-      )}
-
-      {/* Live-updating WhatsApp message bubble (kept mounted to prevent typing flicker) */}
-      <div
-        className={`rounded-2xl rounded-tl-sm p-3.5 sm:p-4 text-sm leading-relaxed border transition-all duration-200 ${
-          isSyncedFlash
-            ? 'animate-preview-sync border-[#D4AF37]/75 ring-1 ring-[#D4AF37]/40'
-            : isDark
-              ? 'border-emerald-500/25'
-              : 'border-emerald-700/15'
-        } ${
-          isDark
-            ? 'bg-emerald-950/45 text-zinc-100'
-            : 'bg-[#ECFDF5]/90 text-zinc-900'
-        }`}
-      >
-        <p className="whitespace-pre-line">{previewText}</p>
-        <div className={`mt-2 flex items-center justify-end gap-1.5 text-[11px] ${subtleMeta}`}>
-          <span>{isEn ? 'Ready to send' : 'Prêt à envoyer'}</span>
-          <CheckCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-        </div>
-      </div>
-
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-0.5">
-        <button
-          type="button"
-          onClick={() => handleCopyMessage(previewText)}
-          className={`transform-gpu inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 text-xs sm:text-sm font-semibold border transition-all duration-150 active:scale-[0.97] ${tokens.radiusButton} ${
-            copiedMessage
-              ? 'border-[#D4AF37]/75 bg-emerald-500/12 ring-1 ring-[#D4AF37]/35 text-emerald-700 dark:text-emerald-300'
-              : `${dividerClass} ${
-                  isDark
-                    ? 'bg-zinc-900/80 text-zinc-100 hover:bg-zinc-800 hover:border-[#CBD5E1]/35'
-                    : 'bg-white text-zinc-900 hover:bg-zinc-50 hover:border-[#CBD5E1]'
-                }`
-          }`}
-        >
-          {copiedMessage ? (
-            <>
-              <Check
-                className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400"
-                aria-hidden="true"
-              />
-              <span>{isEn ? 'Message copied!' : 'Message copié !'}</span>
-            </>
-          ) : (
-            <>
-              <Copy className="w-4 h-4 shrink-0" style={{ color: '#D4AF37' }} aria-hidden="true" />
-              <span>{isEn ? 'Copy message' : 'Copier le message'}</span>
-            </>
-          )}
-        </button>
-
-        <a
-          href={ctaHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`btn-sheen transform-gpu inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 text-sm font-semibold whitespace-nowrap border border-[#D4AF37]/45 hover:-translate-y-0.5 transition-all duration-150 hover:opacity-95 active:scale-[0.97] ${tokens.radiusButton}`}
-          style={{
-            backgroundColor: 'var(--brand-primary)',
-            color: 'var(--brand-on-primary)',
-            boxShadow: '0 12px 26px -8px rgb(var(--brand-primary-rgb) / 0.48)',
-          }}
-        >
-          <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span>{isEn ? 'Send on WhatsApp' : 'Envoyer sur WhatsApp'}</span>
-        </a>
-      </div>
-    </div>
-  );
-
-  const isQuoteMode = sectorExtra.mode === 'quote-selector';
-  const selectedOffer = sectorExtra.items.find((item) => item.id === selectedOfferId) ?? null;
-  const combinedSelection = [
-    selectedOffer ? selectedOffer.title : selectedServicesSummary,
-    selectedPrimary,
-    selectedSecondary,
-  ]
-    .filter(Boolean)
-    .join(' · ');
-  const allTabValue = quickOpts[0] ?? 'Tous';
-  const nonQuoteSelectedItem = selectedOffer
-    ? `${selectedOffer.title} (${selectedOffer.priceOrDelay})`
-    : selectedServicesSummary
-      ? selectedServicesSummary
-      : selectedPrimary && selectedPrimary !== allTabValue
-        ? selectedPrimary
-        : undefined;
-  const previewParams = isQuoteMode
-    ? {
-        brandName: brand.shortName,
-        needType: intentChip,
-        selectedItem: combinedSelection,
-        visitorName,
-        note: customNote,
-        neighborhood: contact.neighborhood,
-        lang: language,
-      }
-    : {
-        brandName: brand.shortName,
-        needType: intentChip,
-        selectedItem: nonQuoteSelectedItem,
-        visitorName,
-        note: customNote,
-        neighborhood: contact.neighborhood,
-        lang: language,
-      };
-  const previewMessage = buildQuickRequestMessage(previewParams);
-  const previewActionUrl = buildQuickRequestUrl({
-    whatsapp: contact.whatsapp,
-    ...previewParams,
-  });
-
-  useEffect(() => {
-    triggerPreviewSync(previewMessage);
-  }, [previewMessage]);
-
-  // Mode 1: Interactive Quote / Cotation Simulator + Sector Operational Cards
-  if (isQuoteMode) {
-    return (
-      <section id="offres" className="scroll-mt-24 py-12 sm:py-16 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto space-y-8">
-          <div
-            ref={headerRef}
-            className={`space-y-2 max-w-2xl ${
-              !reducedMotion ? `reveal-item ${headerVisible ? 'is-revealed' : ''}` : ''
-            }`}
-          >
-            <p className={`inline-flex items-center gap-2 ${tokens.kickerClass}`} style={{ color: 'var(--brand-accent)' }}>
-              <span className="inline-flex items-center gap-1.5" aria-hidden="true">
-                <span className="w-1.5 h-1.5 rotate-45 border border-[#D4AF37]/80 bg-gradient-to-br from-[#D4AF37] to-[#CBD5E1] shadow-[0_0_8px_rgba(212,175,55,0.7)]" />
-                <span className="inline-block w-4 h-[1.5px] rounded-full bg-gradient-to-r from-[#D4AF37] to-[#CBD5E1]" />
-              </span>
-              <span>{isEn ? 'WhatsApp Request Simulator' : 'Mini-Simulateur de Demande WhatsApp'}</span>
-            </p>
-            <h2
-              className={`font-display text-2xl sm:text-3xl font-bold text-balance ${tokens.headingTracking}`}
-            >
-              {sectorExtra.sectionTitle}
-            </h2>
-            <p className={`text-sm sm:text-base ${mutedText}`}>{sectorExtra.sectionSubtitle}</p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Interactive Simulator Card */}
-            <div
-              ref={panelRef}
-              className={`relative overflow-hidden lg:col-span-7 p-5 sm:p-7 space-y-5 ${cardSurface} ${tokens.radiusCard} shadow-sm ${
-                !reducedMotion ? `reveal-item ${panelVisible ? 'is-revealed' : ''}` : ''
-              }`}
-            >
-              <div className="absolute inset-x-0 top-0 h-[1.5px] luxe-hairline" aria-hidden="true" />
-              {/* Intent Chips */}
-              <div className="space-y-2">
-                <p className="text-sm font-semibold">
-                  {isEn ? 'What would you like to do?' : 'Votre intention'}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {defaultIntentChips.map((chip) => {
-                    const active = intentChip === chip;
-                    return (
-                      <button
-                        key={chip}
-                        type="button"
-                        onClick={() => setIntentChip(chip)}
-                        aria-pressed={active}
-                        className={`min-h-[44px] px-3.5 py-2 text-xs sm:text-sm font-semibold border transition-all duration-150 active:scale-[0.97] ${tokens.radiusButton} ${
-                          active
-                            ? 'specular-pill-active shadow-xs'
-                            : `${dividerClass} hover:bg-black/5 dark:hover:bg-white/5 hover:border-[#CBD5E1]`
-                        }`}
-                        style={
-                          active
-                            ? {
-                                backgroundColor: 'var(--brand-primary)',
-                                color: 'var(--brand-on-primary)',
-                              }
-                            : undefined
-                        }
-                      >
-                        {chip}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {quickOpts.length > 0 && (
-                <div className="space-y-2.5">
-                  <p className="text-sm font-semibold">
-                    {sectorExtra.quickOptionsLabel ?? (isEn ? 'Select option' : 'Choisir votre besoin')}
-                  </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {quickOpts.map((option) => {
-                      const active = selectedPrimary === option;
-                      return (
-                        <button
-                          key={option}
-                          type="button"
-                          onClick={() => setSelectedPrimary(option)}
-                          aria-pressed={active}
-                          className={`min-h-[44px] px-4 py-2.5 text-left text-sm font-medium border transition-all duration-150 active:scale-[0.97] ${tokens.radiusButton} ${
-                            active
-                              ? 'specular-pill-active'
-                              : `${dividerClass} hover:bg-black/5 dark:hover:bg-white/5 hover:border-[#CBD5E1]`
-                          }`}
-                          style={
-                            active
-                              ? {
-                                  backgroundColor: 'rgb(var(--brand-primary-rgb) / 0.14)',
-                                  color: isDark ? '#ffffff' : 'var(--brand-primary)',
-                                }
-                              : undefined
-                          }
-                        >
-                          {option}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {secondaryOpts.length > 0 && (
-                <div className="space-y-2.5">
-                  <p className="text-sm font-semibold">
-                    {sectorExtra.secondaryOptionsLabel ?? (isEn ? 'Details' : 'Précision')}
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {secondaryOpts.map((option) => {
-                      const active = selectedSecondary === option;
-                      return (
-                        <button
-                          key={option}
-                          type="button"
-                          onClick={() => setSelectedSecondary(option)}
-                          aria-pressed={active}
-                          className={`min-h-[44px] px-4 py-2 text-sm font-medium border transition-all duration-150 active:scale-[0.97] ${tokens.radiusButton} ${
-                            active
-                              ? 'specular-pill-active shadow-xs'
-                              : `${dividerClass} hover:bg-black/5 dark:hover:bg-white/5 hover:border-[#CBD5E1]`
-                          }`}
-                          style={
-                            active
-                              ? {
-                                  backgroundColor: 'var(--brand-accent)',
-                                  color: 'var(--brand-on-accent)',
-                                }
-                              : undefined
-                          }
-                        >
-                          {option}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <label htmlFor="sector-visitor-name" className="block text-sm font-semibold">
-                    {isEn ? 'Your name (optional)' : 'Votre nom (facultatif)'}
-                  </label>
-                  <input
-                    id="sector-visitor-name"
-                    type="text"
-                    value={visitorName}
-                    onChange={(e) => setVisitorName(e.target.value)}
-                    placeholder={isEn ? 'e.g. Mamadou Diallo' : 'Ex. Mamadou Diallo'}
-                    className={`w-full min-h-[44px] px-3.5 py-2 text-sm bg-transparent border ${dividerClass} focus:outline-none focus:border-[#D4AF37]/75 focus:ring-2 focus:ring-[#D4AF37]/25 transition-all duration-150 ${tokens.radiusButton}`}
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <label htmlFor="sector-note-input" className="block text-sm font-semibold">
-                    {isEn ? 'Additional note (optional)' : 'Précision utile (facultatif)'}
-                  </label>
-                  <input
-                    id="sector-note-input"
-                    type="text"
-                    value={customNote}
-                    onChange={(e) => setCustomNote(e.target.value)}
-                    placeholder={
-                      isEn
-                        ? 'Neighborhood, quantity, target date...'
-                        : 'Quartier, quantité, date souhaitée...'
-                    }
-                    className={`w-full min-h-[44px] px-3.5 py-2 text-sm bg-transparent border ${dividerClass} focus:outline-none focus:border-[#D4AF37]/75 focus:ring-2 focus:ring-[#D4AF37]/25 transition-all duration-150 ${tokens.radiusButton}`}
-                  />
-                </div>
-              </div>
-
-              {renderMessagePreviewBox(previewMessage, previewActionUrl)}
-            </div>
-
-            {/* Domain highlights / operational cards */}
-            <div className="lg:col-span-5 space-y-3.5">
-              {sectorExtra.items.map((item, idx) => {
-                const itemUrl = buildSectorInquiryUrl(
-                  contact.whatsapp,
-                  brand.shortName,
-                  item.title,
-                  [item.category, item.meta],
-                  language
-                );
-                const isOfferSelected = selectedOfferId === item.id;
-                return (
-                  <div
-                    key={item.id}
-                    onClick={(e) => {
-                      if ((e.target as HTMLElement).closest('a, button')) return;
-                      setSelectedOfferId(isOfferSelected ? null : item.id);
-                    }}
-                    className="cursor-pointer"
-                  >
-                    <SpotlightCard
-                      as="article"
-                      staggerMs={idx * 65}
-                      className={`luxury-card-rim p-4 sm:p-5 space-y-2 ${cardSurface} ${tokens.radiusCard} ${tokens.shadowCard} hover:-translate-y-0.5 hover:shadow-md ${
-                        isOfferSelected ? 'specular-card-selected' : ''
-                      }`}
-                    >
-                      <div className={`relative z-10 flex items-center justify-between gap-2 text-xs ${subtleMeta}`}>
-                        <span>{item.category}</span>
-                        <span className="tabular-nums font-medium">{item.priceOrDelay}</span>
-                      </div>
-                      <h3 className="relative z-10 font-display text-base sm:text-lg font-bold">{item.title}</h3>
-                      <p className={`relative z-10 text-xs sm:text-sm leading-relaxed ${mutedText}`}>{item.detail}</p>
-                      <div className="relative z-10 pt-1 flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedOfferId(isOfferSelected ? null : item.id)}
-                          aria-pressed={isOfferSelected}
-                          className={`inline-flex items-center gap-1.5 min-h-[44px] px-2.5 rounded-lg border text-xs font-semibold transition-all duration-150 active:scale-[0.97] ${
-                            isOfferSelected
-                              ? 'specular-pill-active'
-                              : `${dividerClass} hover:border-[#D4AF37]/60`
-                          }`}
-                          style={
-                            isOfferSelected
-                              ? {
-                                  backgroundColor: 'var(--brand-primary)',
-                                  color: 'var(--brand-on-primary)',
-                                }
-                              : undefined
-                          }
-                        >
-                          {isOfferSelected ? (
-                            <Check className="w-3.5 h-3.5 shrink-0" style={{ color: '#E8CC6E' }} aria-hidden="true" />
-                          ) : (
-                            <Sparkles className="w-3.5 h-3.5 shrink-0" style={{ color: '#D4AF37' }} aria-hidden="true" />
-                          )}
-                          <span>
-                            {isOfferSelected
-                              ? isEn
-                                ? 'Synced'
-                                : 'Synchronisé'
-                              : isEn
-                                ? 'Preview Quote'
-                                : 'Aperçu Rapide'}
-                          </span>
-                        </button>
-                        <a
-                          href={itemUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-semibold hover:underline min-h-[44px] px-2 transition-transform active:scale-[0.97]"
-                          style={{ color: isDark ? 'var(--brand-accent)' : 'var(--brand-primary)' }}
-                        >
-                          <span>WhatsApp</span>
-                          <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                        </a>
-                      </div>
-                    </SpotlightCard>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  // Modes 2, 3, 4: Interactive Filterable Sector Grid + Mini-Simulateur de Demande WhatsApp
-  const filterTabs = quickOpts.length > 0 ? quickOpts : [];
   const filteredItems =
-    selectedPrimary === '' || selectedPrimary === allTabValue
+    !selectedFilter || selectedFilter === allTabValue
       ? sectorExtra.items
-      : sectorExtra.items.filter((item) => item.category === selectedPrimary);
+      : sectorExtra.items.filter((item) => item.category === selectedFilter);
 
   return (
-    <section id="offres" className="scroll-mt-24 py-12 sm:py-16 px-4 sm:px-6">
-      <div className="max-w-6xl mx-auto space-y-8">
+    <section
+      id="offres"
+      className="scroll-mt-24 w-full bg-[#F7FAF8] dark:bg-zinc-950/60 py-10 sm:py-14 lg:py-24"
+    >
+      <div className="max-w-7xl mx-auto px-6 lg:px-10 space-y-10">
+        {/* Header + Filter Pills */}
         <div
           ref={headerRef}
           className={`flex flex-col lg:flex-row lg:items-end justify-between gap-5 ${
@@ -559,56 +174,40 @@ export function SectorExtraSection({
           }`}
         >
           <div className="space-y-2 max-w-2xl">
-            <p className={`inline-flex items-center gap-2 ${tokens.kickerClass}`} style={{ color: 'var(--brand-accent)' }}>
-              <span className="inline-flex items-center gap-1.5" aria-hidden="true">
-                <span className="w-1.5 h-1.5 rotate-45 border border-[#D4AF37]/80 bg-gradient-to-br from-[#D4AF37] to-[#CBD5E1] shadow-[0_0_8px_rgba(212,175,55,0.7)]" />
-                <span className="inline-block w-4 h-[1.5px] rounded-full bg-gradient-to-r from-[#D4AF37] to-[#CBD5E1]" />
-              </span>
-              <span>
-                {sectorExtra.mode === 'specialty-checker'
-                  ? isEn
-                    ? 'Availability & Specialties'
-                    : 'Disponibilités & Pôles'
-                  : isEn
-                    ? 'Featured Selection'
-                    : 'Sélection & Tarifs'}
-              </span>
+            <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#106B3A] dark:text-emerald-400">
+              <span className="w-2 h-2 rounded-full bg-[#DC2626]" aria-hidden="true" />
+              <span>{sectorExtra.kicker || (isEn ? 'Appointments & Access' : 'Accès & Prise de Rendez-vous')}</span>
             </p>
             <h2
-              className={`font-display text-2xl sm:text-3xl font-bold text-balance ${tokens.headingTracking}`}
+              className={`font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 dark:text-white text-balance ${tokens.headingTracking}`}
             >
-              {sectorExtra.sectionTitle}
+              {sectorExtra.sectionTitle || 'Sélection & Accès Rapide'}
             </h2>
-            <p className={`text-sm sm:text-base ${mutedText}`}>{sectorExtra.sectionSubtitle}</p>
+            <p className="text-sm sm:text-base text-slate-600 dark:text-zinc-300 leading-relaxed">
+              {sectorExtra.sectionSubtitle ||
+                'Consultez nos accès directs à Enco5 – Sangoyah ou préparez votre message WhatsApp en quelques secondes.'}
+            </p>
           </div>
 
-          {filterTabs.length > 0 && (
+          {quickOpts.length > 0 && (
             <div
-              className={`inline-flex flex-wrap sm:flex-nowrap items-center gap-1 p-1 border shrink-0 ${dividerClass} ${tokens.radiusButton}`}
+              className="flex items-center gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1 -mx-6 px-6 lg:mx-0 lg:px-0 shrink-0"
               role="group"
               aria-label={sectorExtra.quickOptionsLabel ?? 'Filtres'}
             >
-              {filterTabs.map((tab) => {
-                const active = (selectedPrimary || allTabValue) === tab;
+              {quickOpts.map((tab, idx) => {
+                const active = selectedFilter === tab;
                 return (
                   <button
-                    key={tab}
+                    key={`${tab}-${idx}`}
                     type="button"
-                    onClick={() => setSelectedPrimary(tab)}
+                    onClick={() => setSelectedFilter(tab)}
                     aria-pressed={active}
-                    className={`min-h-[44px] px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 border transition-all duration-150 active:scale-[0.97] ${tokens.radiusInner} ${
+                    className={`snap-start min-h-[44px] px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 border transition-all duration-150 ${
                       active
-                        ? 'specular-pill-active shadow-xs'
-                        : 'border-transparent hover:bg-black/5 dark:hover:bg-white/5 hover:border-[#CBD5E1]/50'
+                        ? 'bg-[#0A4223] text-white border-[#0A4223] shadow-xs'
+                        : 'bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-zinc-700 hover:border-[#106B3A]'
                     }`}
-                    style={
-                      active
-                        ? {
-                            backgroundColor: 'var(--brand-primary)',
-                            color: 'var(--brand-on-primary)',
-                          }
-                        : undefined
-                    }
                   >
                     {tab}
                   </button>
@@ -618,204 +217,348 @@ export function SectorExtraSection({
           )}
         </div>
 
-        <div
-          key={selectedPrimary || allTabValue}
-          className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 animate-state-swap"
-        >
+        {/* Balanced 2-Column Quick-Action Cards (Always Labeled Buttons, Never Raw URLs) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {filteredItems.map((item, idx) => {
-            const itemUrl = buildSectorInquiryUrl(
-              contact.whatsapp,
-              brand.shortName,
-              item.title,
-              [item.category, item.priceOrDelay],
-              language
-            );
+            const isMaps = item.actionType === 'maps';
+            const ctaHref = isMaps
+              ? contact.googleMapsUrl
+              : buildSectorInquiryUrl(
+                  contact.whatsapp,
+                  brand.shortName,
+                  item.title,
+                  [item.category, item.priceOrDelay],
+                  language
+                );
+            const actionLabel =
+              item.actionLabel?.trim() ||
+              (isMaps
+                ? "Ouvrir l'itinéraire Google Maps"
+                : sectorExtra.ctaLabel?.trim() || 'Démarrer sur WhatsApp');
             const isOfferSelected = selectedOfferId === item.id;
 
             return (
-              <div
-                key={item.id}
-                onClick={(e) => {
-                  if ((e.target as HTMLElement).closest('a, button')) return;
-                  setSelectedOfferId(isOfferSelected ? null : item.id);
-                }}
-                className="flex cursor-pointer"
+              <article
+                key={item.id ? `${item.id}-${idx}` : `item-${idx}`}
+                className={`h-full flex flex-col justify-between p-6 rounded-2xl border bg-white dark:bg-zinc-900 transition-all duration-200 ${
+                  isOfferSelected
+                    ? 'border-[#106B3A] ring-2 ring-[#106B3A]/20 shadow-md'
+                    : 'border-slate-200 dark:border-zinc-800 shadow-sm hover:shadow-md'
+                }`}
               >
-                <SpotlightCard
-                  as="article"
-                  reveal={!selectedPrimary || selectedPrimary === allTabValue}
-                  staggerMs={idx * 70}
-                  className={`w-full luxury-card-rim flex flex-col justify-between p-5 sm:p-6 ${cardSurface} ${tokens.radiusCard} ${tokens.shadowCard} hover:-translate-y-1 hover:shadow-md ${
-                    isOfferSelected ? 'specular-card-selected' : ''
-                  }`}
-                >
-                  <div className="space-y-2.5">
-                    <div
-                      className={`flex flex-wrap items-center justify-between gap-2 text-xs ${subtleMeta}`}
-                    >
-                      <span>
-                        {item.category} · {item.meta}
-                      </span>
-                      {item.availability && (
-                        <span
-                          className="font-semibold"
-                          style={{ color: isDark ? 'var(--brand-accent)' : 'var(--brand-primary)' }}
-                        >
-                          {item.availability}
-                        </span>
-                      )}
-                    </div>
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-[#0A4223] dark:text-emerald-300 font-semibold border border-emerald-200/80 dark:border-emerald-800">
+                      {item.category}
+                    </span>
+                    <span className="font-semibold text-slate-600 dark:text-zinc-300 tabular-nums">
+                      {item.availability || item.priceOrDelay}
+                    </span>
+                  </div>
 
-                    <h3 className="font-display text-lg sm:text-xl font-bold leading-snug">
+                  <div>
+                    <h3 className="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
                       {item.title}
                     </h3>
-
-                    <p className={`text-sm leading-relaxed ${mutedText}`}>{item.detail}</p>
+                    <p className="text-xs font-medium text-slate-500 dark:text-zinc-400 mt-0.5">
+                      {item.meta}
+                    </p>
                   </div>
 
-                  <div
-                    className={`pt-4 mt-5 border-t ${dividerClass} space-y-3`}
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-sm font-semibold tabular-nums">{item.priceOrDelay}</span>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedOfferId(isOfferSelected ? null : item.id)}
-                        aria-pressed={isOfferSelected}
-                        className={`inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 text-xs font-semibold border transition-all duration-150 active:scale-[0.97] ${tokens.radiusButton} ${
-                          isOfferSelected
-                            ? 'specular-pill-active'
-                            : `${dividerClass} hover:border-[#D4AF37]/60 hover:bg-black/5 dark:hover:bg-white/5`
-                        }`}
-                        style={
-                          isOfferSelected
-                            ? {
-                                backgroundColor: 'var(--brand-primary)',
-                                color: 'var(--brand-on-primary)',
-                              }
-                            : undefined
-                        }
-                      >
-                        {isOfferSelected ? (
-                          <Check className="w-3.5 h-3.5 shrink-0" style={{ color: '#E8CC6E' }} aria-hidden="true" />
-                        ) : (
-                          <Sparkles className="w-3.5 h-3.5 shrink-0" style={{ color: '#D4AF37' }} aria-hidden="true" />
-                        )}
-                        <span>
-                          {isOfferSelected
-                            ? isEn
-                              ? 'Synced'
-                              : 'Aperçu actif'
-                            : isEn
-                              ? 'Quick Quote'
-                              : 'Aperçu Rapide'}
-                        </span>
-                      </button>
-                    </div>
+                  <p className="text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
+                    {item.detail}
+                  </p>
+                </div>
 
+                <div className="mt-auto pt-5">
+                  <div className="pt-4 border-t border-slate-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center gap-2.5">
                     <a
-                      href={itemUrl}
+                      href={ctaHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`btn-sheen w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap border border-[#D4AF37]/45 transition-all duration-150 hover:opacity-90 active:scale-[0.97] ${tokens.radiusButton}`}
-                      style={{
-                        backgroundColor: 'var(--brand-primary)',
-                        color: 'var(--brand-on-primary)',
-                      }}
+                      className="flex-1 inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#0A4223] hover:bg-[#106B3A] text-white text-sm font-semibold whitespace-nowrap shadow-xs transition-all duration-150 active:scale-[0.98]"
                     >
-                      <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span>{sectorExtra.ctaLabel}</span>
+                      {isMaps ? (
+                        <MapPin className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      ) : (
+                        <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      )}
+                      <span>{actionLabel}</span>
+                      {isMaps ? (
+                        <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-85" aria-hidden="true" />
+                      ) : (
+                        <ArrowUpRight className="w-4 h-4 shrink-0 opacity-85" aria-hidden="true" />
+                      )}
                     </a>
+
+                    <button
+                      type="button"
+                      onClick={() => setSelectedOfferId(isOfferSelected ? null : item.id)}
+                      aria-pressed={isOfferSelected}
+                      className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors ${
+                        isOfferSelected
+                          ? 'border-[#106B3A] bg-emerald-50 text-[#0A4223]'
+                          : 'border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-200 hover:border-[#106B3A]'
+                      }`}
+                    >
+                      {isOfferSelected ? (
+                        <>
+                          <Check className="w-4 h-4 text-emerald-700" aria-hidden="true" />
+                          <span>Ajouté au message</span>
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="w-4 h-4 text-[#106B3A]" aria-hidden="true" />
+                          <span>Pré-remplir RDV</span>
+                        </>
+                      )}
+                    </button>
                   </div>
-                </SpotlightCard>
-              </div>
+                </div>
+              </article>
             );
           })}
         </div>
 
-        {/* Mini-Simulateur de Demande WhatsApp */}
+        {/* Upgraded 3-Step Guided WhatsApp Appointment & Inquiry Simulator */}
         <div
           ref={panelRef}
-          className={`relative overflow-hidden p-5 sm:p-7 border ${dividerClass} ${cardSurface} ${tokens.radiusCard} shadow-sm space-y-5 ${
+          className={`rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 sm:p-8 shadow-sm space-y-6 ${
             !reducedMotion ? `reveal-item ${panelVisible ? 'is-revealed' : ''}` : ''
           }`}
         >
-          <div className="absolute inset-x-0 top-0 h-[1.5px] luxe-hairline" aria-hidden="true" />
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 dark:border-zinc-800 pb-5">
             <div>
-              <p className={tokens.kickerClass} style={{ color: 'var(--brand-accent)' }}>
-                {isEn ? 'WhatsApp Message Simulator' : 'Mini-Simulateur de Demande WhatsApp'}
+              <p className="text-xs font-bold uppercase tracking-wider text-[#106B3A] dark:text-emerald-400">
+                Simulateur de Demande WhatsApp
               </p>
-              <h3 className="font-display text-lg sm:text-xl font-bold mt-1">
-                {isEn
-                  ? 'Preview and send your message in 1 tap'
-                  : 'Préparez et visualisez votre message en 1 clic'}
+              <h3 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-1">
+                Préparez et envoyez votre demande en 3 étapes
               </h3>
             </div>
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold text-[#0A4223] dark:text-emerald-300 self-start md:self-auto">
+              <CalendarClock className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Réponse rapide • 24h/24</span>
+            </span>
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            {defaultIntentChips.map((opt) => {
-              const active = intentChip === opt;
-              return (
-                <button
-                  key={opt}
-                  type="button"
-                  onClick={() => setIntentChip(opt)}
-                  aria-pressed={active}
-                  className={`min-h-[44px] px-4 py-2 text-xs sm:text-sm font-semibold border transition-all duration-150 active:scale-[0.97] ${tokens.radiusButton} ${
-                    active
-                      ? 'specular-pill-active shadow-xs'
-                      : `${dividerClass} hover:bg-black/5 dark:hover:bg-white/5 hover:border-[#CBD5E1]`
-                  }`}
-                  style={
-                    active
-                      ? {
-                          backgroundColor: 'var(--brand-accent)',
-                          color: 'var(--brand-on-accent)',
-                        }
-                      : undefined
-                  }
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+            {/* Left: Steps 1 & 2 */}
+            <div className="lg:col-span-7 space-y-6">
+              {/* Step 1: Motif + Department + Timing */}
+              <div className="space-y-4">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-6 h-6 rounded-full bg-[#0A4223] text-white text-xs font-bold inline-flex items-center justify-center shrink-0">
+                    1
+                  </span>
+                  <p className="text-sm font-bold text-slate-900 dark:text-white">
+                    Choisissez votre motif, le pôle médical et le créneau souhaité
+                  </p>
+                </div>
+
+                {/* Intent Chips (Horizontal Snap on Mobile) */}
+                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1 -mx-2 px-2 sm:mx-0 sm:px-0 sm:flex-wrap">
+                  {intentOptions.map((chip) => {
+                    const active = intentChip === chip;
+                    return (
+                      <button
+                        key={chip}
+                        type="button"
+                        onClick={() => setIntentChip(chip)}
+                        aria-pressed={active}
+                        className={`snap-start min-h-[44px] px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 border transition-all ${
+                          active
+                            ? 'bg-[#0A4223] text-white border-[#0A4223] shadow-xs'
+                            : 'bg-[#F7FAF8] dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 border-slate-200 dark:border-zinc-700 hover:border-[#106B3A]'
+                        }`}
+                      >
+                        {chip}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Department Quick-Select Chips */}
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold text-slate-600 dark:text-zinc-400">
+                    Service ou spécialité concernée
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {departmentChips.map((dept) => {
+                      const active = !selectedOfferId && selectedServices.length === 0 && selectedDepartment === dept;
+                      return (
+                        <button
+                          key={dept}
+                          type="button"
+                          onClick={() => {
+                            setSelectedOfferId(null);
+                            onClearSelectedServices?.();
+                            setSelectedDepartment(dept);
+                          }}
+                          aria-pressed={active}
+                          className={`min-h-[44px] px-3.5 py-2 rounded-full text-xs font-semibold border transition-colors ${
+                            active
+                              ? 'bg-emerald-100 dark:bg-emerald-900/60 text-[#0A4223] dark:text-emerald-200 border-[#106B3A]'
+                              : 'bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-zinc-700 hover:border-[#106B3A]'
+                          }`}
+                        >
+                          {dept}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Preferred Day/Time Selector */}
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold text-slate-600 dark:text-zinc-400">
+                    Créneau souhaité
+                  </p>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {timingOptions.map((slot) => {
+                      const active = preferredTime === slot;
+                      return (
+                        <button
+                          key={slot}
+                          type="button"
+                          onClick={() => setPreferredTime(slot)}
+                          aria-pressed={active}
+                          className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold border transition-colors text-center ${
+                            active
+                              ? 'bg-[#0A4223] text-white border-[#0A4223]'
+                              : 'bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-zinc-700 hover:border-[#106B3A]'
+                          }`}
+                        >
+                          {slot}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* Step 2: Visitor Info */}
+              <div className="space-y-3 pt-2 border-t border-slate-100 dark:border-zinc-800">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-6 h-6 rounded-full bg-[#0A4223] text-white text-xs font-bold inline-flex items-center justify-center shrink-0">
+                    2
+                  </span>
+                  <p className="text-sm font-bold text-slate-900 dark:text-white">
+                    Vos informations (facultatif)
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div className="space-y-1.5">
+                    <label htmlFor="sim-visitor-name" className="block text-xs font-semibold text-slate-700 dark:text-zinc-300">
+                      Votre nom complet
+                    </label>
+                    <input
+                      id="sim-visitor-name"
+                      type="text"
+                      value={visitorName}
+                      onChange={(e) => setVisitorName(e.target.value)}
+                      placeholder="Ex. Fatoumata Diallo"
+                      className="w-full h-11 px-3.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-[#F7FAF8] dark:bg-zinc-950 text-base sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:border-emerald-700"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label htmlFor="sim-visitor-note" className="block text-xs font-semibold text-slate-700 dark:text-zinc-300">
+                      Quartier ou précision médicale
+                    </label>
+                    <input
+                      id="sim-visitor-note"
+                      type="text"
+                      value={customNote}
+                      onChange={(e) => setCustomNote(e.target.value)}
+                      placeholder="Ex. Cosa, échographie obstétricale..."
+                      className="w-full h-11 px-3.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-[#F7FAF8] dark:bg-zinc-950 text-base sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:border-emerald-700"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right: Step 3 — Realistic WhatsApp Bubble Preview & Actions */}
+            <div className="lg:col-span-5 space-y-4 rounded-2xl border border-slate-200 dark:border-zinc-800 bg-[#F7FAF8] dark:bg-zinc-950 p-5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-6 h-6 rounded-full bg-[#0A4223] text-white text-xs font-bold inline-flex items-center justify-center shrink-0">
+                    3
+                  </span>
+                  <p className="text-sm font-bold text-slate-900 dark:text-white">
+                    Aperçu & Envoi WhatsApp
+                  </p>
+                </div>
+                <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                  {isSyncedFlash ? 'Mis à jour ✓' : contact.phoneDisplay}
+                </span>
+              </div>
+
+              {(selectedOffer || selectedServicesSummary) && (
+                <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-white dark:bg-zinc-900 px-3 py-2 text-xs">
+                  <span className="font-semibold text-[#0A4223] dark:text-emerald-300 truncate">
+                    Sélection : {selectedOffer ? selectedOffer.title : selectedServicesSummary}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedOfferId(null);
+                      onClearSelectedServices?.();
+                    }}
+                    aria-label="Effacer la sélection active"
+                    className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl hover:bg-slate-100"
+                  >
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+
+              {/* Authentic WhatsApp Bubble */}
+              <div className="rounded-2xl rounded-tl-sm bg-[#E7F8ED] dark:bg-emerald-950/60 border border-[#B7E4C7] dark:border-emerald-700/50 p-4 text-sm text-slate-900 dark:text-zinc-100 leading-relaxed shadow-xs">
+                <p className="whitespace-pre-line">{previewMessage}</p>
+                <div className="mt-2.5 flex items-center justify-end gap-1.5 text-[11px] text-emerald-800 dark:text-emerald-300 font-medium">
+                  <span>Prêt à envoyer</span>
+                  <CheckCheck className="w-4 h-4 text-emerald-600" aria-hidden="true" />
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2.5">
+                <a
+                  href={previewActionUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-sheen w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-3 rounded-xl bg-[#166534] hover:bg-[#14532D] text-white text-sm font-bold shadow-sm transition-all active:scale-[0.98]"
                 >
-                  {opt}
+                  <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Envoyer sur WhatsApp</span>
+                </a>
+
+                <button
+                  type="button"
+                  onClick={() => handleCopyMessage(previewMessage)}
+                  className={`w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-colors ${
+                    copiedMessage
+                      ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
+                      : 'border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:border-[#106B3A]'
+                  }`}
+                >
+                  {copiedMessage ? (
+                    <>
+                      <Check className="w-4 h-4 text-emerald-600" aria-hidden="true" />
+                      <span>Message copié !</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-4 h-4 text-[#106B3A]" aria-hidden="true" />
+                      <span>Copier le message</span>
+                    </>
+                  )}
                 </button>
-              );
-            })}
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <label htmlFor="builder-name" className="block text-xs font-semibold">
-                {isEn ? 'Your name (optional)' : 'Votre nom (facultatif)'}
-              </label>
-              <input
-                id="builder-name"
-                type="text"
-                value={visitorName}
-                onChange={(e) => setVisitorName(e.target.value)}
-                placeholder={isEn ? 'e.g. Aïssatou Bah' : 'Ex. Aïssatou Bah'}
-                className={`w-full min-h-[44px] px-3.5 py-2 text-sm bg-transparent border ${dividerClass} focus:outline-none focus:border-[#D4AF37]/75 focus:ring-2 focus:ring-[#D4AF37]/25 transition-all duration-150 ${tokens.radiusButton}`}
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label htmlFor="builder-note" className="block text-xs font-semibold">
-                {isEn ? 'Precision / date (optional)' : 'Précision / article ou date (facultatif)'}
-              </label>
-              <input
-                id="builder-note"
-                type="text"
-                value={customNote}
-                onChange={(e) => setCustomNote(e.target.value)}
-                placeholder={
-                  isEn ? 'Neighborhood, date, question...' : 'Ex. Quartier, date ou question...'
-                }
-                className={`w-full min-h-[44px] px-3.5 py-2 text-sm bg-transparent border ${dividerClass} focus:outline-none focus:border-[#D4AF37]/75 focus:ring-2 focus:ring-[#D4AF37]/25 transition-all duration-150 ${tokens.radiusButton}`}
-              />
+              </div>
             </div>
           </div>
-
-          {renderMessagePreviewBox(previewMessage, previewActionUrl)}
         </div>
       </div>
     </section>
